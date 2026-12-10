@@ -7,7 +7,7 @@ import { projects, coverFor, imagesFor } from '../../data/projects';
 const cover = (slug: string, i?: number) => (i ? imagesFor(slug)[i - 1] : coverFor(projects.find((p) => p.slug === slug)!));
 ---
 <Base title="Servicii mobilier la comandă în Cluj" description="Bucătării, living, dressinguri, birouri, HoReCa și clinici, toate produse în atelierul nostru din Cluj. Vezi serviciile și proiectele realizate." crumbs={[{ name: 'Servicii', href: '/servicii/' }]}>
-  <PageHead eyebrow="Servicii" title="Tot ce construim,<br /><em>în atelierul propriu.</em>" intro="Proiectăm, producem și montăm mobilier la comandă pentru case, apartamente, birouri, cafenele și restaurante din Cluj și împrejurimi." />
+  <PageHead eyebrow="Servicii" title="Tot ce construim,<br /><em>în atelierul propriu.</em>" intro="Proiectăm, producem și montăm mobilier la comandă pentru case, apartamente, birouri, cafenele și restaurante din județul Cluj." />
   <section class="section svc-list">
     {services.map((s, i) => (
       <a href={`/${s.slug}/`} class="svc-row">

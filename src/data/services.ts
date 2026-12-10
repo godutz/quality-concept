@@ -27,7 +27,7 @@ export interface Service {
 
 const commonFaq: Record<string, Faq> = {
   avans: { q: 'Cum se plătește o comandă?', a: 'După aprobarea proiectului și a ofertei semnăm un contract cu costurile finale, termenele și specificațiile tehnice. Producția începe după achitarea unui avans de 40% din valoarea comenzii.' },
-  zona: { q: 'Unde lucrați?', a: 'Atelierul și echipa de montaj sunt în Cluj-Napoca. Lucrăm în Cluj-Napoca și în împrejurimi; pentru proiecte din alte orașe discutăm de la caz la caz.' },
+  zona: { q: 'Unde lucrați?', a: 'Atelierul și echipa de montaj sunt în Cluj-Napoca. Lucrăm în tot județul Cluj; pentru proiecte din alte județe discutăm de la caz la caz.' },
   pret: { q: 'Cât costă?', a: 'Prețul depinde de dimensiuni, materiale, feronerie și complexitatea execuției, de aceea nu lucrăm cu prețuri de catalog. După o primă discuție și măsurători primiți o ofertă detaliată, pe care o puteți ajusta înainte de contract.' },
 };
 

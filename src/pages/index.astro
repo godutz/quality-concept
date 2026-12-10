@@ -34,7 +34,7 @@ const homeFaq = [
   { q: 'Ce fel de mobilier faceți la comandă?', a: 'Bucătării, dressinguri și dulapuri, mobilier de living și dormitor, biblioteci, placări de perete, recepții, mobilier de birou, phonebooth-uri, baruri și tejghele pentru HoReCa. Fiecare piesă este executată pe măsura spațiului.' },
   { q: 'Faceți și proiectarea sau doar execuția?', a: 'Ambele. Putem face designul interior, randările 3D și detalierea tehnică, sau putem executa după proiectul arhitectului dumneavoastră.' },
   { q: 'Cum arată procesul de lucru?', a: 'Șase etape: consultare inițială, propunere și aprobare, proiectare detaliată și 3D, ofertare și contractare, execuție în atelier, livrare și montaj. Producția începe după un avans de 40% din valoarea comenzii.' },
-  { q: 'Unde lucrați?', a: 'Atelierul și echipa de montaj sunt în Cluj-Napoca. Lucrăm în Cluj-Napoca și în împrejurimi; pentru proiecte din alte orașe discutăm de la caz la caz.' },
+  { q: 'Unde lucrați?', a: 'Atelierul și echipa de montaj sunt în Cluj-Napoca. Lucrăm în tot județul Cluj; pentru proiecte din alte județe discutăm de la caz la caz.' },
 ];
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: homeFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 const webSite = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Pal Art', url: `${site.url}/`, inLanguage: 'ro-RO', publisher: { '@id': `${site.url}/#business` } };

@@ -28,7 +28,7 @@ const article = {
   <article>
     <section class="section article-title">
       <a href="/blog/" class="eyebrow fade">Jurnal · <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time></a>
-      <h1 class="h-page" data-split>{post.data.title}</h1>
+      <h1 class="h-page rise" style="--d:120">{post.data.title}</h1>
       <p class="fade">{post.data.excerpt}</p>
     </section>
     <div class="article-cover image-wrap reveal">

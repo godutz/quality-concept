@@ -9,7 +9,7 @@ const list = filter ? projects.filter((p) => p.category === filter) : projects;
 const titles = {
   all: { t: 'Lucrări care <em>vorbesc singure.</em>', d: 'O selecție de proiecte comerciale și rezidențiale, proiectate, produse și montate integral de echipa Pal Art.', seo: 'Proiecte de mobilier la comandă din Cluj', meta: '20 de proiecte rezidențiale și comerciale în Cluj: birouri corporate, cafenele, clinici, case și apartamente. Vezi fotografiile.' },
   comercial: { t: 'Spații de lucru <em>cu caracter.</em>', d: 'Birouri, recepții, cafenele, restaurante și clinici pentru companii precum Bombardier, National Instruments sau Thomsons.', seo: 'Mobilier comercial la comandă: proiecte în Cluj', meta: 'Birouri, cafenele, restaurante și clinici mobilate de Pal Art. 13 proiecte pentru firme precum Bombardier și National Instruments.' },
-  rezidential: { t: 'Case gândite <em>în detaliu.</em>', d: 'Design interior și mobilier la comandă pentru case și apartamente: de la primele schițe și randări 3D, la montajul final.', seo: 'Mobilier rezidențial la comandă: case și apartamente', meta: 'Bucătării, living-uri și dressinguri pentru case și apartamente din Cluj și împrejurimi. Vezi proiectele complete.' },
+  rezidential: { t: 'Case gândite <em>în detaliu.</em>', d: 'Design interior și mobilier la comandă pentru case și apartamente: de la primele schițe și randări 3D, la montajul final.', seo: 'Mobilier rezidențial la comandă: case și apartamente', meta: 'Bucătării, living-uri și dressinguri pentru case și apartamente din județul Cluj. Vezi proiectele complete.' },
 };
 const k = filter ?? 'all';
 const count = (c: Category) => projects.filter((p) => p.category === c).length;

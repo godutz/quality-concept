@@ -28,7 +28,7 @@ const serviceSchema = {
   description: s.description,
   serviceType: s.label,
   provider: { '@id': `${site.url}/#business` },
-  areaServed: { '@type': 'City', name: 'Cluj-Napoca' },
+  areaServed: { '@type': 'AdministrativeArea', name: 'Județul Cluj' },
 };
 ---
 <Base title={s.seoTitle} description={s.description} image={hero} crumbs={[{ name: 'Servicii', href: '/servicii/' }, { name: s.label, href: `/${s.slug}/` }]} schema={[serviceSchema, faqSchema]}>

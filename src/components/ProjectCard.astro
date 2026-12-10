@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import { coverFor, categoryLabel, type Project } from '../data/projects';
+interface Props { project: Project; index?: number; ratio?: string; sizes?: string; delay?: number; eager?: boolean }
+const { project, index, ratio = '4 / 5', sizes = '(max-width: 760px) 100vw, 50vw', delay = 0, eager = false } = Astro.props;
+const img = coverFor(project);
+---
+<a href={`/proiecte/${project.slug}/`} class="card" data-cursor="Vezi" style={`--ar:${ratio}`}>
+  <div class="frame" data-reveal="mask" style={`--d:${delay}`} transition:name={`p-${project.slug}`}>
+    <Image src={img} alt={`${project.name} – ${project.type}, mobilier la comandă Pal Art`} widths={[480, 800, 1200, 1600]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} />
+    <span class="card-veil"></span>
+  </div>
+  <div class="card-meta" data-reveal style={`--d:${delay + 150}`}>
+    <span class="card-title">{index !== undefined && <span class="idx">{String(index).padStart(2, '0')}</span>}{project.name}</span>
+    <span class="card-sub">{project.type} · {categoryLabel[project.category]}</span>
+  </div>
+</a>

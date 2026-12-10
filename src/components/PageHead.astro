@@ -1,0 +1,16 @@
+---
+interface Props { eyebrow: string; title: string; intro?: string }
+const { eyebrow, title, intro } = Astro.props;
+---
+<section class="ph wrap">
+  <p class="eyebrow" data-reveal>{eyebrow}</p>
+  <h1 class="display" data-split set:html={title} />
+  {intro && <p class="lead ph-intro muted" data-reveal style="--d:300">{intro}</p>}
+  <slot />
+</section>
+<style>
+  .ph { padding-top: calc(var(--header-h) + clamp(4rem, 9vw, 9rem)); padding-bottom: clamp(3rem, 6vw, 6rem); }
+  .ph h1 { margin-top: 1.5rem; max-width: 14ch; }
+  .ph :global(h1 em) { color: var(--bronze); }
+  .ph-intro { max-width: 34ch; margin-top: 2rem; margin-left: auto; }
+</style>

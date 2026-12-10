@@ -1,0 +1,107 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { imagesFor } from '../data/projects';
+const side = imagesFor('sentosa')[5];
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+---
+<Base title="Contact" description="Cere o ofertă personalizată pentru mobilier la comandă. Pal Art, Cluj: 0742 910 954, office.palart@gmail.com.">
+  <section class="wrap contact">
+    <div class="c-left">
+      <p class="eyebrow" data-reveal>Contact</p>
+      <h1 class="display" data-split>Să vorbim<br /><em>despre spațiu.</em></h1>
+      <p class="lead muted" data-reveal style="--d:300">Spuneți-ne câteva cuvinte despre proiect și revenim cu o propunere și o ofertă personalizată.</p>
+
+      <dl class="c-info">
+        <div data-reveal style="--d:350"><dt>Telefon</dt><dd><a class="link-line" href={site.phoneHref}>{site.phone}</a></dd></div>
+        <div data-reveal style="--d:420"><dt>Email</dt><dd><a class="link-line" href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+        <div data-reveal style="--d:490"><dt>Atelier</dt><dd>{site.city}, România</dd></div>
+      </dl>
+
+      <div class="frame c-img" data-reveal="mask" style="--d:300">
+        <Image src={side} alt="Proiect Sentosa – Pal Art" widths={[500, 900]} sizes="(max-width: 900px) 100vw, 40vw" />
+      </div>
+    </div>
+
+    <form class="c-form" data-form data-endpoint={endpoint} data-email={site.email} novalidate>
+      <fieldset class="types" data-reveal>
+        <legend class="eyebrow">Tip proiect</legend>
+        <label><input type="radio" name="tip" value="Rezidențial" checked /><span>Rezidențial</span></label>
+        <label><input type="radio" name="tip" value="Comercial" /><span>Comercial</span></label>
+        <label><input type="radio" name="tip" value="Consultanță" /><span>Consultanță</span></label>
+      </fieldset>
+      <div class="f" data-reveal style="--d:80"><input id="nume" name="nume" required placeholder=" " autocomplete="name" /><label for="nume">Numele dumneavoastră</label></div>
+      <div class="f-row">
+        <div class="f" data-reveal style="--d:140"><input id="email" name="email" type="email" required placeholder=" " autocomplete="email" /><label for="email">Email</label></div>
+        <div class="f" data-reveal style="--d:200"><input id="telefon" name="telefon" type="tel" required placeholder=" " autocomplete="tel" /><label for="telefon">Telefon</label></div>
+      </div>
+      <div class="f" data-reveal style="--d:260"><textarea id="mesaj" name="mesaj" rows="5" required placeholder=" "></textarea><label for="mesaj">Despre proiect: spațiu, dimensiuni, termen</label></div>
+      <label class="gdpr" data-reveal style="--d:320"><input type="checkbox" name="gdpr" required /> <span>Sunt de acord cu prelucrarea datelor conform <a href="/politica-de-confidentialitate/" class="link-line">politicii de confidențialitate</a>.</span></label>
+      <input type="text" name="_gotcha" class="sr-only" tabindex="-1" autocomplete="off" />
+      <button type="submit" class="btn solid send" data-reveal style="--d:380" data-magnetic>Trimite mesajul <span class="arrow">→</span></button>
+      <p class="f-status" data-status role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</Base>
+
+<script>
+  function bindForm() {
+    const form = document.querySelector<HTMLFormElement>('[data-form]');
+    if (!form) return;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.classList.add('tried'); status.textContent = 'Vă rugăm completați toate câmpurile marcate.'; return; }
+      const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+      if (data._gotcha) return;
+      const endpoint = form.dataset.endpoint;
+      if (endpoint) {
+        status.textContent = 'Se trimite…';
+        try {
+          const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+          if (!r.ok) throw new Error();
+          form.reset(); form.classList.add('sent');
+          status.textContent = 'Mulțumim! Mesajul a fost trimis, revenim în cel mai scurt timp.';
+        } catch { status.textContent = 'Mesajul nu a putut fi trimis. Ne puteți scrie direct pe email.'; }
+        return;
+      }
+      const body = `Tip proiect: ${data.tip}\nNume: ${data.nume}\nEmail: ${data.email}\nTelefon: ${data.telefon}\n\n${data.mesaj}`;
+      window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Cerere ofertă – ' + data.tip)}&body=${encodeURIComponent(body)}`;
+      status.textContent = 'Am deschis aplicația de email cu mesajul pregătit.';
+    });
+  }
+  document.addEventListener('astro:page-load', bindForm);
+</script>
+
+<style>
+  .contact { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 7vw, 8rem); padding-top: calc(var(--header-h) + clamp(3rem, 7vw, 7rem)); padding-bottom: clamp(5rem, 10vw, 9rem); }
+  .c-left h1 { margin: 1.5rem 0 2rem; }
+  .c-left :global(em) { color: var(--bronze); }
+  .c-info { margin: 3rem 0 0; display: grid; gap: 1.25rem; }
+  .c-info div { display: grid; grid-template-columns: 7rem 1fr; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+  .c-info dt { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+  .c-info dd { margin: 0; font-family: var(--serif); font-size: 1.35rem; }
+  .c-img { aspect-ratio: 4 / 3; margin-top: 3rem; }
+
+  .c-form { display: grid; gap: 2rem; align-content: start; position: sticky; top: 120px; padding-top: 1rem; }
+  .types { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .types legend { margin-bottom: 1rem; }
+  .types label { cursor: pointer; }
+  .types input { position: absolute; opacity: 0; pointer-events: none; }
+  .types span { display: inline-block; padding: 0.7rem 1.2rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.85rem; transition: all 0.4s var(--ease); }
+  .types input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .types input:focus-visible + span { outline: 2px solid var(--bronze); outline-offset: 2px; }
+  .f { position: relative; }
+  .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .f input, .f textarea { width: 100%; font: inherit; font-size: 1.1rem; background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 1.6rem 0 0.7rem; color: var(--ink); outline: none; resize: vertical; transition: border-color 0.4s; border-radius: 0; }
+  .f input:focus, .f textarea:focus { border-color: var(--ink); }
+  .f label { position: absolute; left: 0; top: 1.6rem; color: var(--muted); pointer-events: none; transition: transform 0.5s var(--ease), font-size 0.5s var(--ease), color 0.4s; transform-origin: left top; }
+  .f input:focus + label, .f input:not(:placeholder-shown) + label, .f textarea:focus + label, .f textarea:not(:placeholder-shown) + label { transform: translateY(-1.4rem) scale(0.78); color: var(--bronze); }
+  .tried .f :invalid { border-color: #b0563f; }
+  .gdpr { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.85rem; color: var(--muted); }
+  .gdpr input { margin-top: 0.25rem; accent-color: var(--ink); }
+  .send { justify-self: start; }
+  .f-status { min-height: 1.5em; margin: 0; font-size: 0.9rem; color: var(--bronze); }
+  @media (max-width: 900px) { .contact, .f-row { grid-template-columns: 1fr; } .c-form { position: static; } }
+</style>

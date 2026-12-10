@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import { nav, site } from '../data/site';
+interface Props { overlay?: boolean }
+const { overlay = false } = Astro.props;
+const path = Astro.url.pathname;
+---
+<header class:list={['hdr', { overlay }]} data-header>
+  <div class="hdr-in wrap">
+    <a href="/" class="brand" aria-label={`${site.name} – acasă`}>
+      <Image src={logo} alt="Pal Art – The concept of quality" width={220} loading="eager" class="logo" />
+    </a>
+    <nav class="nav" aria-label="Principal">
+      {nav.map((l) => (
+        <a href={l.href} class:list={['nav-a', { active: path.startsWith(l.href) }]}>
+          <span class="roll" data-text={l.label}><span>{l.label}</span></span>
+        </a>
+      ))}
+    </nav>
+    <a href="/contact/" class="hdr-cta" data-magnetic>Cere ofertă</a>
+    <button class="burger" aria-label="Meniu" aria-expanded="false" data-burger>
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="menu on-dark" data-menu aria-hidden="true">
+  <div class="wrap menu-in">
+    <nav class="menu-nav" aria-label="Mobil">
+      {nav.map((l, i) => (
+        <a href={l.href} style={`--i:${i}`}><span class="menu-n">0{i + 1}</span>{l.label}</a>
+      ))}
+    </nav>
+    <div class="menu-foot">
+      <a href={site.phoneHref}>{site.phone}</a>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function bindMenu() {
+    const btn = document.querySelector<HTMLButtonElement>('[data-burger]');
+    const menu = document.querySelector<HTMLElement>('[data-menu]');
+    if (!btn || !menu) return;
+    const set = (open: boolean) => {
+      document.body.classList.toggle('menu-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-hidden', String(!open));
+      const l = (window as any).__lenis; open ? l?.stop() : l?.start();
+    };
+    btn.addEventListener('click', () => set(!document.body.classList.contains('menu-open')));
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+  }
+  document.addEventListener('astro:page-load', bindMenu);
+</script>
+
+<style>
+  .hdr {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    height: var(--header-h);
+    color: var(--ink);
+    transition: transform 0.8s var(--ease), background-color 0.6s var(--ease), color 0.6s var(--ease), height 0.6s var(--ease);
+  }
+  .hdr.overlay { color: var(--paper); }
+  .hdr.scrolled {
+    background: rgba(244, 239, 231, 0.86);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    color: var(--ink);
+    height: 72px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hdr.hide { transform: translateY(-100%); }
+  :global(body.menu-open) .hdr { color: var(--paper); background: transparent; border-color: transparent; backdrop-filter: none; transform: none; }
+  .hdr-in { height: 100%; display: flex; align-items: center; gap: 2rem; }
+  .brand { display: block; margin-right: auto; }
+  .logo { width: clamp(150px, 14vw, 200px); height: auto; transition: filter 0.6s var(--ease); }
+  .nav { display: flex; gap: clamp(1.25rem, 2.4vw, 2.75rem); }
+  .nav-a { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; position: relative; padding: 0.4rem 0; }
+  .nav-a.active::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; border-radius: 50%; background: var(--bronze); transform: translateX(-50%); }
+  .roll { display: inline-block; overflow: hidden; position: relative; vertical-align: top; }
+  .roll > span { display: inline-block; transition: transform 0.6s var(--ease); }
+  .roll::after { content: attr(data-text); position: absolute; left: 0; top: 100%; transition: transform 0.6s var(--ease); font-style: italic; font-family: var(--serif); letter-spacing: 0.06em; text-transform: none; font-size: 1.05em; }
+  .nav-a:hover .roll > span, .nav-a:hover .roll::after { transform: translateY(-100%); }
+  .hdr-cta {
+    font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500;
+    padding: 0.8rem 1.3rem; border: 1px solid currentColor; border-radius: 999px;
+    transition: background 0.5s var(--ease), color 0.5s var(--ease), transform 0.4s var(--ease);
+  }
+  .hdr-cta:hover { background: var(--bronze); border-color: var(--bronze); color: var(--paper); }
+  .burger { display: none; width: 44px; height: 44px; position: relative; }
+  .burger span { position: absolute; left: 10px; right: 10px; height: 1px; background: currentColor; transition: transform 0.6s var(--ease); }
+  .burger span:first-child { top: 18px; } .burger span:last-child { top: 26px; }
+  :global(body.menu-open) .burger span:first-child { transform: translateY(4px) rotate(45deg); }
+  :global(body.menu-open) .burger span:last-child { transform: translateY(-4px) rotate(-45deg); }
+
+  .menu {
+    position: fixed; inset: 0; z-index: 55;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.9s var(--ease-in-out);
+    pointer-events: none;
+  }
+  :global(body.menu-open) .menu { clip-path: inset(0 0 0 0); pointer-events: auto; }
+  .menu-in { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 3rem; padding-top: var(--header-h); }
+  .menu-nav { display: flex; flex-direction: column; gap: 0.4rem; }
+  .menu-nav a {
+    font-family: var(--serif); font-weight: 300; font-size: clamp(2.5rem, 10vw, 4.5rem); line-height: 1.1; letter-spacing: -0.03em;
+    display: flex; align-items: baseline; gap: 1rem;
+    transform: translateY(40px); opacity: 0;
+    transition: transform 0.9s var(--ease), opacity 0.9s var(--ease);
+    transition-delay: calc(0.25s + var(--i) * 0.06s);
+  }
+  :global(body.menu-open) .menu-nav a { transform: none; opacity: 1; }
+  .menu-n { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.2em; color: var(--bronze); }
+  .menu-foot { display: flex; flex-direction: column; gap: 0.5rem; color: var(--muted-light); font-size: 0.95rem; }
+
+  @media (max-width: 960px) {
+    .nav, .hdr-cta { display: none; }
+    .burger { display: block; }
+  }
+</style>

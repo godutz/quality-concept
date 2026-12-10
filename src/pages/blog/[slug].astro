@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const fmt = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title={post.data.title} description={post.data.excerpt} image={post.data.cover}>
+  <article>
+    <header class="wrap a-head">
+      <a href="/blog/" class="eyebrow" data-reveal>Jurnal · {fmt.format(post.data.date)}</a>
+      <h1 class="h1" data-split>{post.data.title}</h1>
+    </header>
+    <div class="wrap">
+      <div class="frame a-cover" data-reveal="mask">
+        <Image src={post.data.cover} alt={post.data.title} widths={[800, 1400, 2000]} sizes="100vw" loading="eager" />
+      </div>
+    </div>
+    <div class="wrap a-body">
+      <div class="prose" data-reveal><Content /></div>
+      <aside class="a-side" data-reveal>
+        <p class="eyebrow">Proiectul tău</p>
+        <p>Primești o ofertă personalizată pentru mobilierul de bucătărie sau pentru orice alt spațiu.</p>
+        <a href="/contact/" class="btn solid" data-magnetic>Cere ofertă <span class="arrow">→</span></a>
+      </aside>
+    </div>
+  </article>
+</Base>
+<style>
+  .a-head { padding-top: calc(var(--header-h) + clamp(3rem, 7vw, 7rem)); padding-bottom: 3rem; display: grid; gap: 1.5rem; }
+  .a-head h1 { max-width: 20ch; }
+  .a-cover { aspect-ratio: 21 / 9; }
+  .a-body { display: grid; grid-template-columns: 1fr 300px; gap: clamp(2rem, 6vw, 7rem); padding-block: clamp(3rem, 6vw, 6rem) clamp(5rem, 10vw, 9rem); }
+  .a-side { position: sticky; top: 120px; align-self: start; display: grid; gap: 1.25rem; padding: 2rem; background: var(--paper-2); }
+  .a-side p { margin: 0; }
+  @media (max-width: 900px) { .a-body { grid-template-columns: 1fr; } .a-side { position: static; } .a-cover { aspect-ratio: 4 / 3; } }
+</style>

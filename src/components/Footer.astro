@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import { nav, site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="ftr on-dark">
+  <div class="wrap">
+    <div class="ftr-cta">
+      <p class="eyebrow" data-reveal>Începem un proiect?</p>
+      <a href="/contact/" class="ftr-big" data-cursor="Scrie-ne">
+        <span data-split>Hai să construim<br /><em>ceva durabil.</em></span>
+      </a>
+    </div>
+
+    <div class="ftr-grid">
+      <div class="ftr-brand">
+        <Image src={logo} alt="Pal Art" width={240} class="ftr-logo" />
+        <p class="muted">Atelier de mobilier la comandă din Cluj. O echipă de {site.team} specialiști, cu peste 17 ani de experiență în proiectarea și producția de mobilier pentru spații comerciale și rezidențiale.</p>
+      </div>
+      <div>
+        <h3 class="ftr-h">Navigare</h3>
+        <ul>
+          <li><a class="link-line" href="/">Acasă</a></li>
+          {nav.map((l) => <li><a class="link-line" href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h3 class="ftr-h">Proiecte</h3>
+        <ul>
+          <li><a class="link-line" href="/proiecte/comerciale/">Comerciale</a></li>
+          <li><a class="link-line" href="/proiecte/rezidentiale/">Rezidențiale</a></li>
+        </ul>
+        <h3 class="ftr-h" style="margin-top:2rem">Legal</h3>
+        <ul>
+          <li><a class="link-line" href="/politica-de-confidentialitate/">Politica de confidențialitate</a></li>
+          <li><a class="link-line" href="/termeni-si-conditii/">Termeni și condiții</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="ftr-h">Contact</h3>
+        <ul>
+          <li><a class="link-line" href={site.phoneHref}>{site.phone}</a></li>
+          <li><a class="link-line" href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li class="muted">{site.city}, România</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ftr-bottom">
+      <span>© {year} Pal Art. Toate drepturile rezervate.</span>
+      <span>Made by <a class="link-line" href="https://www.kadd.ro" rel="noopener">kadd.ro</a></span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr { padding-top: clamp(5rem, 10vw, 9rem); padding-bottom: 2rem; position: relative; overflow: hidden; }
+  .ftr-cta { padding-bottom: clamp(4rem, 8vw, 7rem); border-bottom: 1px solid var(--line-light); }
+  .ftr-big { display: block; margin-top: 1.5rem; font-family: var(--serif); font-weight: 300; font-size: clamp(3rem, 1rem + 7.5vw, 9.5rem); line-height: 0.95; letter-spacing: -0.04em; }
+  .ftr-big em { color: var(--bronze-2); }
+  .ftr-big:hover em { color: var(--paper); transition: color 0.6s var(--ease); }
+  .ftr-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 3rem; padding-block: clamp(3rem, 6vw, 5rem); }
+  .ftr-logo { width: 200px; margin-bottom: 1.5rem; }
+  .ftr-brand p { max-width: 38ch; font-size: 0.95rem; }
+  .ftr-h { font-family: var(--sans); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted-light); margin-bottom: 1.1rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+  .ftr-bottom { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-top: 2rem; border-top: 1px solid var(--line-light); font-size: 0.8rem; color: var(--muted-light); }
+  @media (max-width: 900px) { .ftr-grid { grid-template-columns: 1fr 1fr; } .ftr-brand { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .ftr-grid { grid-template-columns: 1fr; } }
+</style>

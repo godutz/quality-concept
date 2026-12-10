@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { steps } from '../data/site';
+import { imagesFor } from '../data/projects';
+import a2 from '../assets/site/atelier-2.jpg';
+import a4 from '../assets/site/atelier-4.jpg';
+const pics = [imagesFor('better-qa')[2], imagesFor('casa-particulara-2')[7], imagesFor('darwin')[12], a2, a4, imagesFor('stables')[6]];
+---
+<Base title="Procesul nostru de lucru" description="Șase etape clare, de la consultarea inițială și randările 3D, la execuția în atelier și montaj. Așa lucrează Pal Art.">
+  <PageHead eyebrow="Proces" title="De la prima schiță<br />la <em>ultimul șurub.</em>" intro="Un proces clar, în șase etape, care vă oferă control și transparență pe tot parcursul proiectului." />
+  <section class="wrap steps-wrap">
+    {steps.map((s, i) => (
+      <div class:list={['st', { rev: i % 2 === 1 }]}>
+        <div class="frame st-img" data-reveal="mask">
+          <Image src={pics[i]} alt={s.title} widths={[600, 1000, 1400]} sizes="(max-width: 900px) 100vw, 50vw" />
+        </div>
+        <div class="st-copy">
+          <span class="st-n" data-reveal>{s.n}</span>
+          <h2 class="h2" data-split>{s.title}</h2>
+          <p class="lead muted" data-reveal style="--d:200">{s.text}</p>
+        </div>
+      </div>
+    ))}
+  </section>
+  <section class="section wrap center">
+    <a href="/contact/" class="btn solid" data-magnetic data-reveal>Programează o consultanță <span class="arrow">→</span></a>
+  </section>
+</Base>
+<style>
+  .steps-wrap { display: grid; gap: clamp(5rem, 10vw, 10rem); }
+  .st { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 7rem); align-items: center; }
+  .st.rev .st-img { order: 2; }
+  .st-img { aspect-ratio: 4 / 5; }
+  .st-copy { display: grid; gap: 1.5rem; }
+  .st-n { font-family: var(--serif); font-style: italic; font-size: clamp(3rem, 2rem + 4vw, 7rem); color: var(--bronze); line-height: 1; }
+  .st-copy .lead { font-size: clamp(1.1rem, 1rem + 0.5vw, 1.45rem); margin: 0; }
+  .center { text-align: center; }
+  @media (max-width: 900px) { .st { grid-template-columns: 1fr; } .st.rev .st-img { order: 0; } }
+</style>

@@ -4,38 +4,56 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { steps } from '../data/site';
 import { imagesFor } from '../data/projects';
+import a1 from '../assets/site/atelier-1.jpg';
 import a2 from '../assets/site/atelier-2.jpg';
 import a4 from '../assets/site/atelier-4.jpg';
-const pics = [imagesFor('better-qa')[2], imagesFor('casa-particulara-2')[7], imagesFor('darwin')[12], a2, a4, imagesFor('stables')[6]];
+const pics = [a1, imagesFor('kohe')[1], imagesFor('casa-particulara-2')[7], a2, a4, imagesFor('better-qa')[2]];
+const howTo = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'Cum se realizează mobilierul la comandă la Pal Art',
+  step: steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.title, text: s.text })),
+};
 ---
-<Base title="Procesul nostru de lucru" description="Șase etape clare, de la consultarea inițială și randările 3D, la execuția în atelier și montaj. Așa lucrează Pal Art.">
+<Base title="Cum lucrăm: de la măsurători la montaj" description="Consultare, propunere, proiect 3D, contract, execuție în atelierul din Cluj, livrare și montaj: cele 6 etape prin care Pal Art realizează mobilierul la comandă." crumbs={[{ name: 'Proces', href: '/proces/' }]} schema={[howTo]}>
   <PageHead eyebrow="Proces" title="De la prima schiță<br />la <em>ultimul șurub.</em>" intro="Un proces clar, în șase etape, care vă oferă control și transparență pe tot parcursul proiectului." />
-  <section class="wrap steps-wrap">
+  <section class="section process-rows">
     {steps.map((s, i) => (
-      <div class:list={['st', { rev: i % 2 === 1 }]}>
-        <div class="frame st-img" data-reveal="mask">
-          <Image src={pics[i]} alt={s.title} widths={[600, 1000, 1400]} sizes="(max-width: 900px) 100vw, 50vw" />
+      <article>
+        <div class="process-image image-wrap reveal parallax-host"><Image src={pics[i]} alt={`${s.title} – etapa ${i + 1} în procesul Pal Art`} widths={[600, 1000, 1500]} sizes="(max-width: 800px) 100vw, 50vw" data-parallax="0.1" /></div>
+        <div class="process-copy">
+          <i class="fade">{s.n}</i>
+          <p class="eyebrow fade">Etapa {i + 1}</p>
+          <h2 data-split>{s.title}</h2>
+          <p class="fade">{s.text}</p>
         </div>
-        <div class="st-copy">
-          <span class="st-n" data-reveal>{s.n}</span>
-          <h2 class="h2" data-split>{s.title}</h2>
-          <p class="lead muted" data-reveal style="--d:200">{s.text}</p>
-        </div>
-      </div>
+      </article>
     ))}
   </section>
-  <section class="section wrap center">
-    <a href="/contact/" class="btn solid" data-magnetic data-reveal>Programează o consultanță <span class="arrow">→</span></a>
+  <section class="section dark process-cta">
+    <h2 class="h-section" data-split>Pregătit să <em>începem?</em></h2>
+    <a href="/contact/" class="button light fade" data-magnetic>Programează o consultanță <b>→</b></a>
   </section>
 </Base>
 <style>
-  .steps-wrap { display: grid; gap: clamp(5rem, 10vw, 10rem); }
-  .st { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 7rem); align-items: center; }
-  .st.rev .st-img { order: 2; }
-  .st-img { aspect-ratio: 4 / 5; }
-  .st-copy { display: grid; gap: 1.5rem; }
-  .st-n { font-family: var(--serif); font-style: italic; font-size: clamp(3rem, 2rem + 4vw, 7rem); color: var(--bronze); line-height: 1; }
-  .st-copy .lead { font-size: clamp(1.1rem, 1rem + 0.5vw, 1.45rem); margin: 0; }
-  .center { text-align: center; }
-  @media (max-width: 900px) { .st { grid-template-columns: 1fr; } .st.rev .st-img { order: 0; } }
+  .process-rows { padding-top: 40px; display: grid; gap: 130px; }
+  .process-rows article { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; }
+  .process-rows article:nth-child(even) .process-image { order: 2; }
+  .process-image { aspect-ratio: auto; height: 650px; }
+  .process-image :global(img) { height: 116%; margin-top: -8%; }
+  .process-copy i { display: block; font-size: 100px; font-style: italic; font-weight: 200; color: var(--bronze); line-height: 1; margin-bottom: 30px; }
+  .process-copy h2 { font-size: 52px; letter-spacing: -0.035em; line-height: 1.05; margin: 22px 0 24px; }
+  .process-copy p:not(.eyebrow) { color: var(--taupe); font-size: 17px; line-height: 1.75; max-width: 520px; }
+  .process-cta { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+  .process-cta .h-section { margin: 0; }
+  .process-cta :global(em) { color: var(--light-bronze); }
+  @media (max-width: 800px) {
+    .process-rows { gap: 80px; }
+    .process-rows article { grid-template-columns: 1fr; gap: 30px; }
+    .process-rows article:nth-child(even) .process-image { order: 0; }
+    .process-image { height: 340px; }
+    .process-copy i { font-size: 64px; margin-bottom: 16px; }
+    .process-copy h2 { font-size: 36px; }
+    .process-cta { flex-direction: column; align-items: flex-start; }
+  }
 </style>

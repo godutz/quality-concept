@@ -7,41 +7,28 @@ interface Props { filter?: Category }
 const { filter } = Astro.props;
 const list = filter ? projects.filter((p) => p.category === filter) : projects;
 const titles = {
-  all: { t: 'Lucrări care <em>vorbesc</em> singure.', e: 'Portofoliu', d: 'O selecție de proiecte comerciale și rezidențiale, proiectate, produse și montate integral de echipa Pal Art.', seo: 'Proiecte' },
-  comercial: { t: 'Spații de lucru <em>cu caracter.</em>', e: 'Proiecte comerciale', d: 'Birouri, recepții, cafenele, restaurante și clinici pentru companii precum Bombardier, National Instruments sau Thomsons.', seo: 'Proiecte comerciale – mobilier pentru birouri și HoReCa' },
-  rezidential: { t: 'Case gândite <em>în detaliu.</em>', e: 'Proiecte rezidențiale', d: 'Design interior și mobilier la comandă pentru case și apartamente: de la primele schițe și randări 3D, la montajul final.', seo: 'Proiecte rezidențiale – mobilier la comandă și design interior' },
+  all: { t: 'Lucrări care <em>vorbesc singure.</em>', d: 'O selecție de proiecte comerciale și rezidențiale, proiectate, produse și montate integral de echipa Pal Art.', seo: 'Proiecte de mobilier la comandă din Cluj', meta: '20 de proiecte rezidențiale și comerciale în Cluj: birouri corporate, cafenele, clinici, case și apartamente. Vezi fotografiile.' },
+  comercial: { t: 'Spații de lucru <em>cu caracter.</em>', d: 'Birouri, recepții, cafenele, restaurante și clinici pentru companii precum Bombardier, National Instruments sau Thomsons.', seo: 'Mobilier comercial la comandă: proiecte în Cluj', meta: 'Birouri, cafenele, restaurante și clinici mobilate de Pal Art. 13 proiecte pentru firme precum Bombardier și National Instruments.' },
+  rezidential: { t: 'Case gândite <em>în detaliu.</em>', d: 'Design interior și mobilier la comandă pentru case și apartamente: de la primele schițe și randări 3D, la montajul final.', seo: 'Mobilier rezidențial la comandă: case și apartamente', meta: 'Bucătării, living-uri și dressinguri pentru case și apartamente din Cluj și împrejurimi. Vezi proiectele complete.' },
 };
 const k = filter ?? 'all';
-const ratios = ['4 / 5', '3 / 4', '4 / 5', '1 / 1', '4 / 5', '3 / 4'];
+const count = (c: Category) => projects.filter((p) => p.category === c).length;
 ---
-<Base title={titles[k].seo} description={titles[k].d} image={coverFor(list[0])}>
-  <PageHead eyebrow={titles[k].e} title={titles[k].t} intro={titles[k].d}>
-    <nav class="filters" data-reveal style="--d:400" aria-label="Filtrează proiectele">
-      <a href="/proiecte/" class:list={{ on: !filter }}>Toate <sup>{projects.length}</sup></a>
-      <a href="/proiecte/comerciale/" class:list={{ on: filter === 'comercial' }}>Comerciale <sup>{projects.filter((p) => p.category === 'comercial').length}</sup></a>
-      <a href="/proiecte/rezidentiale/" class:list={{ on: filter === 'rezidential' }}>Rezidențiale <sup>{projects.filter((p) => p.category === 'rezidential').length}</sup></a>
-    </nav>
-  </PageHead>
-  <section class="wrap grid-wrap">
-    <div class="pgrid">
-      {list.map((p, i) => (
-        <div class="pg-item" style={`--col:${i % 3}`}>
-          <ProjectCard project={p} index={i + 1} ratio={ratios[i % ratios.length]} sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw" delay={(i % 3) * 120} eager={i < 3} />
-        </div>
-      ))}
+<Base title={titles[k].seo} description={titles[k].meta} crumbs={filter ? [{ name: 'Proiecte', href: '/proiecte/' }, { name: filter === 'comercial' ? 'Comerciale' : 'Rezidențiale', href: filter === 'comercial' ? '/proiecte/comerciale/' : '/proiecte/rezidentiale/' }] : [{ name: 'Proiecte', href: '/proiecte/' }]} image={coverFor(list[0])}>
+  <PageHead eyebrow="Portofoliu" title={titles[k].t} intro={titles[k].d} />
+  <nav class="filters fade" aria-label="Filtrează proiectele">
+    <a href="/proiecte/" class:list={['pill', { active: !filter }]}>Toate <span>{projects.length}</span></a>
+    <a href="/proiecte/comerciale/" class:list={['pill', { active: filter === 'comercial' }]}>Comerciale <span>{count('comercial')}</span></a>
+    <a href="/proiecte/rezidentiale/" class:list={['pill', { active: filter === 'rezidential' }]}>Rezidențiale <span>{count('rezidential')}</span></a>
+  </nav>
+  <section class="section portfolio">
+    <div class="project-grid">
+      {list.map((p, i) => <ProjectCard project={p} index={projects.indexOf(p) + 1} delay={(i % 3) * 120} eager={i < 3} />)}
     </div>
   </section>
 </Base>
 <style>
-  .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 3rem; }
-  .filters a { padding: 0.75rem 1.3rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; transition: background 0.5s var(--ease), color 0.5s var(--ease), border-color 0.5s; }
-  .filters a:hover { border-color: var(--ink); }
-  .filters a.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .filters sup { font-size: 0.65em; color: var(--bronze); margin-left: 0.2rem; }
-  .grid-wrap { padding-bottom: clamp(5rem, 10vw, 10rem); }
-  .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: clamp(1rem, 2.5vw, 2.5rem); row-gap: clamp(3rem, 6vw, 5.5rem); align-items: start; }
-  .pg-item:nth-child(3n + 2) { margin-top: clamp(0rem, 8vw, 8rem); }
-  .pg-item:nth-child(3n + 3) { margin-top: clamp(0rem, 3vw, 3rem); }
-  @media (max-width: 1100px) { .pgrid { grid-template-columns: 1fr 1fr; } .pg-item { margin-top: 0 !important; } .pg-item:nth-child(even) { margin-top: 5rem !important; } }
-  @media (max-width: 640px) { .pgrid { grid-template-columns: 1fr; } .pg-item { margin-top: 0 !important; } }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 var(--pad); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .portfolio { padding-top: 70px; }
+  @media (max-width: 800px) { .filters { padding: 0 20px; } .portfolio { padding-top: 45px; } }
 </style>

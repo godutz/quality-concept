@@ -2,15 +2,15 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Pagina nu a fost găsită">
-  <section class="wrap nf">
+  <section class="section nf">
     <p class="eyebrow">Eroare 404</p>
-    <h1 class="display">Această piesă<br /><em>lipsește.</em></h1>
-    <p class="lead muted">Pagina căutată nu există sau a fost mutată.</p>
-    <div class="nf-a"><a href="/" class="btn solid">Înapoi acasă</a><a href="/proiecte/" class="btn">Vezi proiectele</a></div>
+    <h1 class="h-page">Această piesă<br /><em>lipsește.</em></h1>
+    <p>Pagina căutată nu există sau a fost mutată.</p>
+    <div class="nf-a"><a href="/" class="button">Înapoi acasă <b>→</b></a><a href="/proiecte/" class="button">Vezi proiectele <b>→</b></a></div>
   </section>
 </Base>
 <style>
-  .nf { min-height: 90svh; padding-top: calc(var(--header-h) + 6rem); display: grid; align-content: center; gap: 2rem; }
-  .nf em { color: var(--bronze); }
-  .nf-a { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .nf { min-height: 90svh; padding-top: 200px; }
+  .nf > p:not(.eyebrow) { color: var(--taupe); font-size: 20px; }
+  .nf-a { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 40px; }
 </style>

@@ -6,30 +6,31 @@ import PageHead from '../../components/PageHead.astro';
 const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date);
 const fmt = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
-<Base title="Jurnal" description="Articole despre mobilier la comandă, materiale și amenajări, din atelierul Pal Art.">
+<Base title="Jurnal – sfaturi despre mobilier la comandă" description="Articole despre mobilă de bucătărie, materiale și amenajări interioare, scrise din experiența atelierului Pal Art din Cluj." crumbs={[{ name: 'Jurnal', href: '/blog/' }]}>
   <PageHead eyebrow="Jurnal" title="Note din <em>atelier.</em>" />
-  <section class="wrap posts">
+  <section class="section article-grid">
     {posts.map((p, i) => (
-      <a href={`/blog/${p.id}/`} class="post" data-cursor="Citește">
-        <div class="frame" data-reveal="mask" style={`--d:${i * 120}`}>
-          <Image src={p.data.cover} alt={p.data.title} widths={[600, 1000, 1400]} sizes="(max-width: 760px) 100vw, 50vw" />
+      <a href={`/blog/${p.id}/`} class="post">
+        <div class="image-wrap reveal" style={`--d:${i * 120}`}>
+          <Image src={p.data.cover} alt={`${p.data.title} – Pal Art`} widths={[600, 1000, 1400]} sizes="(max-width: 800px) 100vw, 50vw" />
         </div>
-        <div class="post-meta" data-reveal style={`--d:${i * 120 + 150}`}>
+        <div class="fade" style={`--d:${i * 120 + 150}`}>
           <time datetime={p.data.date.toISOString()}>{fmt.format(p.data.date)}</time>
-          <h2 class="h3">{p.data.title}</h2>
-          <p class="muted">{p.data.excerpt}</p>
+          <h2>{p.data.title}</h2>
+          <p>{p.data.excerpt}</p>
+          <b>Citește articolul →</b>
         </div>
       </a>
     ))}
   </section>
 </Base>
 <style>
-  .posts { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 4vw, 4rem); padding-bottom: clamp(5rem, 10vw, 9rem); }
-  .post .frame { aspect-ratio: 3 / 2; }
-  .post .frame :global(img) { transition: transform 1.4s var(--ease); }
-  .post:hover .frame :global(img) { transform: scale(1.04); }
-  .post-meta { padding-top: 1.5rem; display: grid; gap: 0.75rem; }
-  .post-meta p { margin: 0; }
-  time { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bronze); }
-  @media (max-width: 760px) { .posts { grid-template-columns: 1fr; } }
+  .article-grid { padding-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 70px 30px; }
+  .post .image-wrap { aspect-ratio: 3 / 2; }
+  .post:hover .image-wrap :global(img) { transform: scale(1.04); }
+  time { display: block; margin-top: 26px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bronze); }
+  .post h2 { font-size: clamp(28px, 2.6vw, 38px); line-height: 1.12; letter-spacing: -0.02em; margin: 16px 0 16px; }
+  .post p { color: var(--taupe); }
+  .post b { font-weight: 500; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: 5px; }
+  @media (max-width: 800px) { .article-grid { grid-template-columns: 1fr; } }
 </style>

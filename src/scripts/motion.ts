@@ -57,20 +57,20 @@ function splitLines(el: HTMLElement) {
 async function initReveal() {
   io?.disconnect();
   try { await document.fonts.ready; } catch {}
-  const targets = document.querySelectorAll<HTMLElement>('[data-reveal], [data-split]');
+  const targets = document.querySelectorAll<HTMLElement>('.reveal, .fade, [data-split]');
   document.querySelectorAll<HTMLElement>('[data-split]').forEach(splitLines);
-  if (reduce) { targets.forEach((t) => t.classList.add('in')); return; }
+  if (reduce) { targets.forEach((t) => t.classList.add('visible')); return; }
   // clip-path hidden elements report no intersection, so masks are watched through their parent
   const map = new Map<Element, HTMLElement[]>();
   targets.forEach((t) => {
-    const watch = t.dataset.reveal === 'mask' && t.parentElement ? t.parentElement : t;
+    const watch = t.classList.contains('reveal') && t.parentElement ? t.parentElement : t;
     map.set(watch, [...(map.get(watch) ?? []), t]);
   });
   io = new IntersectionObserver(
     (entries) => {
       entries.forEach((e) => {
         if (!e.isIntersecting) return;
-        map.get(e.target)?.forEach((el) => el.classList.add('in'));
+        map.get(e.target)?.forEach((el) => el.classList.add('visible'));
         io?.unobserve(e.target);
       });
     },
@@ -115,30 +115,6 @@ function initHeader() {
   onHeaderScroll();
 }
 
-function initCursor() {
-  if (!fine) return;
-  let cursor = document.querySelector<HTMLElement>('.cursor');
-  if (!cursor) {
-    cursor = document.createElement('div');
-    cursor.className = 'cursor';
-    cursor.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(cursor);
-    let x = -200, y = -200, cx = -200, cy = -200;
-    window.addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; }, { passive: true });
-    const loop = () => {
-      cx += (x - cx) * 0.18; cy += (y - cy) * 0.18;
-      cursor!.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-      requestAnimationFrame(loop);
-    };
-    loop();
-  }
-  cursor.classList.remove('on');
-  document.querySelectorAll<HTMLElement>('[data-cursor]').forEach((el) => {
-    el.addEventListener('pointerenter', () => { cursor!.textContent = el.dataset.cursor || 'Vezi'; cursor!.classList.add('on'); });
-    el.addEventListener('pointerleave', () => cursor!.classList.remove('on'));
-  });
-}
-
 function initMagnetic() {
   if (!fine || reduce) return;
   document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
@@ -160,16 +136,12 @@ function onPageLoad() {
   setTimeout(initReveal, intro ? 1950 : 0);
   initParallax();
   initHeader();
-  initCursor();
   initMagnetic();
   document.body.classList.remove('menu-open');
   lenis?.start();
 }
 
 document.addEventListener('astro:page-load', onPageLoad);
-document.addEventListener('astro:before-swap', () => {
-  document.querySelector('.cursor')?.classList.remove('on');
-});
 
 if (!rafId) rafId = requestAnimationFrame(tick);
 

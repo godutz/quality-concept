@@ -1,0 +1,37 @@
+---
+import type { Faq } from '../data/services';
+interface Props { items: Faq[]; title?: string; eyebrow?: string }
+const { items, title = 'Întrebări <em>frecvente.</em>', eyebrow = 'Întrebări frecvente' } = Astro.props;
+---
+<section class="faq section">
+  <div class="faq-head">
+    <p class="eyebrow fade">{eyebrow}</p>
+    <h2 class="h-section" data-split set:html={title} />
+  </div>
+  <div class="faq-list">
+    {items.map((f, i) => (
+      <details class="fade" style={`--d:${i * 60}`}>
+        <summary><i>{String(i + 1).padStart(2, '0')}</i><span>{f.q}</span><b aria-hidden="true">+</b></summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+<style>
+  .faq { display: grid; grid-template-columns: 5fr 7fr; gap: 80px; align-items: start; }
+  .faq-head { position: sticky; top: 120px; }
+  details { border-top: 1px solid var(--rule); }
+  details:last-child { border-bottom: 1px solid var(--rule); }
+  summary { list-style: none; display: grid; grid-template-columns: 50px 1fr auto; gap: 10px; align-items: baseline; padding: 28px 0; cursor: pointer; font-size: 21px; line-height: 1.35; }
+  summary::-webkit-details-marker { display: none; }
+  summary i { font-style: italic; color: var(--bronze); font-size: 15px; }
+  summary b { font-weight: 300; font-size: 24px; transition: transform 0.5s var(--ease); }
+  details[open] summary b { transform: rotate(45deg); }
+  details p { margin: -8px 0 30px 60px; color: var(--taupe); line-height: 1.75; max-width: 640px; }
+  @media (max-width: 800px) {
+    .faq { grid-template-columns: 1fr; gap: 40px; }
+    .faq-head { position: static; }
+    summary { grid-template-columns: 34px 1fr auto; font-size: 18px; }
+    details p { margin-left: 44px; }
+  }
+</style>

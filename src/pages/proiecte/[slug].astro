@@ -2,6 +2,8 @@
 import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { projects, imagesFor, coverFor, categoryLabel, type Project } from '../../data/projects';
+import { services } from '../../data/services';
+import { site } from '../../data/site';
 
 export function getStaticPaths() {
   return projects.map((p, i) => ({
@@ -14,86 +16,85 @@ const { project, next } = Astro.props;
 const all = imagesFor(project.slug);
 const cover = coverFor(project);
 const gallery = all.filter((img) => img !== cover);
-
-// Build editorial rows: landscapes go full or paired, portraits always paired.
-type Row = { kind: 'full' | 'pair' | 'offset'; imgs: typeof gallery };
-const rows: Row[] = [];
-let buf: typeof gallery = [];
-let flip = false;
-for (const img of gallery) {
-  const landscape = img.width / img.height > 1.2;
-  if (landscape && buf.length === 0 && rows.length % 3 === 0) { rows.push({ kind: 'full', imgs: [img] }); continue; }
-  buf.push(img);
-  if (buf.length === 2) { rows.push({ kind: flip ? 'offset' : 'pair', imgs: buf }); flip = !flip; buf = []; }
-}
-if (buf.length) rows.push({ kind: 'full', imgs: buf });
-
 const full = await Promise.all(all.map((img) => getImage({ src: img, width: 2200, format: 'webp' })));
-const lightbox = all.map((img, i) => ({ src: full[i].src, w: img.width, h: img.height }));
-const indexOf = (img: (typeof all)[number]) => all.indexOf(img);
+const lightbox = all.map((img, i) => ({ src: full[i].src }));
 const pos = projects.indexOf(project) + 1;
+const isCom = project.category === 'comercial';
+const catHref = isCom ? '/proiecte/comerciale/' : '/proiecte/rezidentiale/';
+const catName = isCom ? 'Proiecte comerciale' : 'Proiecte rezidențiale';
+const alt = `${project.name} – ${project.type.toLowerCase()}, mobilier la comandă Pal Art Cluj`;
+// related service pages for internal linking
+const related = services.filter((s) => s.projects.includes(project.slug)).slice(0, 2);
+const kinds: Record<string, string> = { 'Birouri': 'Mobilier birouri', 'Cafenea & bistro': 'Mobilier cafenea', 'Cafenea': 'Mobilier cafenea', 'Restaurant': 'Mobilier restaurant', 'Clinică': 'Mobilier clinică stomatologică', 'Casă': 'Mobilier la comandă pentru casă', 'Apartament': 'Mobilier la comandă pentru apartament' };
+const seoTitle = isCom ? `${kinds[project.type] ?? 'Mobilier'} ${project.name}, Cluj` : `${kinds[project.type] ?? 'Mobilier la comandă'} (${project.name}), Cluj`;
+const creative = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: `${project.name} – ${project.type}`,
+  description: project.lede,
+  image: new URL(full[all.indexOf(cover)].src, Astro.site).href,
+  creator: { '@id': `${site.url}/#business` },
+  about: project.services.slice(1),
+  locationCreated: { '@type': 'Place', name: 'Cluj-Napoca' },
+};
 ---
-<Base title={`${project.name} – ${project.type}`} description={project.lede} image={cover}>
+<Base title={seoTitle} description={`${project.lede} ${isCom ? 'Proiect comercial' : 'Proiect rezidențial'} Pal Art, atelier de mobilă la comandă din Cluj.`.slice(0, 300)} image={cover} crumbs={[{ name: 'Proiecte', href: '/proiecte/' }, { name: catName, href: catHref }, { name: project.name, href: `/proiecte/${project.slug}/` }]} schema={[creative]}>
   <article>
-    <header class="p-head wrap">
-      <div class="p-top">
-        <a href={project.category === 'comercial' ? '/proiecte/comerciale/' : '/proiecte/rezidentiale/'} class="eyebrow back" data-reveal>{categoryLabel[project.category]} · {project.type}</a>
-        <span class="p-pos" data-reveal>{String(pos).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+    <section class="project-title section">
+      <div class="pt-top">
+        <a href={catHref} class="eyebrow fade">{categoryLabel[project.category]} · {project.type}</a>
+        <span class="fade">{String(pos).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
       </div>
-      <h1 class="display p-title" data-split>{project.name}</h1>
-    </header>
+      <h1 data-split>{project.name}</h1>
+    </section>
 
-    <div class="p-cover wrap-wide">
-      <button class="frame cover-frame parallax-host" data-open="0" data-cursor="Mărește" transition:name={`p-${project.slug}`} aria-label="Deschide galeria">
-        <Image src={cover} alt={`${project.name} – ${project.type}`} widths={[800, 1400, 2000, 2600]} sizes="100vw" loading="eager" fetchpriority="high" data-parallax="0.08" />
-      </button>
-    </div>
+    <button class="project-cover parallax-host" data-open={all.indexOf(cover)} transition:name={`p-${project.slug}`} aria-label="Deschide galeria foto">
+      <Image src={cover} alt={alt} widths={[800, 1400, 2000, 2600]} sizes="100vw" loading="eager" fetchpriority="high" data-parallax="0.08" />
+    </button>
 
-    <section class="p-info wrap">
-      <p class="lead" data-reveal>{project.lede}</p>
-      <div class="p-services">
-        <h2 class="eyebrow" data-reveal>Servicii prestate</h2>
-        <ul>
-          {project.services.map((s, i) => <li data-reveal style={`--d:${i * 70}`}><span>{String(i + 1).padStart(2, '0')}</span>{s}</li>)}
-        </ul>
+    <section class="project-intro section">
+      <p data-split>{project.lede}</p>
+      <div>
+        <h2 class="eyebrow fade">Servicii prestate</h2>
+        {project.services.map((x, i) => <div class="service-line fade" style={`--d:${i * 60}`}><i>{String(i + 1).padStart(2, '0')}</i><span>{x}</span></div>)}
+        {related.length > 0 && (
+          <p class="related fade">Vezi și: {related.map((r, i) => <>{i > 0 && ' · '}<a href={`/${r.slug}/`}>{r.label.toLowerCase()} la comandă</a></>)}</p>
+        )}
       </div>
     </section>
 
-    <section class="p-gallery wrap">
-      {rows.map((r) => (
-        <div class={`row row-${r.kind}`}>
-          {r.imgs.map((img, j) => (
-            <button class="frame g-item" data-open={indexOf(img)} data-cursor="Mărește" data-reveal="mask" style={`--d:${j * 140}; --ar:${img.width}/${img.height}`} aria-label="Mărește imaginea">
-              <Image src={img} alt={`${project.name} – detaliu ${indexOf(img) + 1}`} widths={[600, 1000, 1600, 2200]} sizes={r.kind === 'full' ? '100vw' : '(max-width: 760px) 100vw, 50vw'} />
-            </button>
-          ))}
-        </div>
+    <section class="gallery section">
+      {gallery.map((img, i) => (
+        <button class:list={['g-item', { wide: i % 7 === 0 }]} data-open={all.indexOf(img)} aria-label={`Mărește imaginea ${i + 1}`}>
+          <div class="image-wrap reveal" style={`--d:${(i % 3) * 100}`}>
+            <Image src={img} alt={`${project.name} – detaliu ${i + 1}, mobilier la comandă Pal Art`} widths={[600, 1000, 1600]} sizes={i % 7 === 0 ? '(max-width: 800px) 100vw, 66vw' : '(max-width: 800px) 50vw, 33vw'} />
+            <span class="view-cursor">Mărește</span>
+          </div>
+        </button>
       ))}
     </section>
 
-    <section class="p-cta wrap">
-      <p class="eyebrow" data-reveal>Vă place ce vedeți?</p>
-      <h2 class="h2" data-split>Spuneți-ne despre<br /><em>proiectul dumneavoastră.</em></h2>
-      <a href="/contact/" class="btn solid" data-reveal data-magnetic>Cere o ofertă <span class="arrow">→</span></a>
+    <section class="project-cta section">
+      <p class="eyebrow fade">Începem un proiect?</p>
+      <h2 class="h-section" data-split>Spuneți-ne despre<br /><em>proiectul dumneavoastră.</em></h2>
+      <a href="/contact/" class="button fade" data-magnetic>Cere o ofertă <b>→</b></a>
     </section>
 
-    <a href={`/proiecte/${next.slug}/`} class="p-next on-dark" data-cursor="Următorul">
-      <div class="next-bg parallax-host">
-        <Image src={coverFor(next)} alt="" widths={[800, 1400, 2000]} sizes="100vw" data-parallax="0.15" />
-      </div>
-      <div class="wrap next-in">
-        <span class="eyebrow">Proiectul următor</span>
-        <span class="next-title display">{next.name}</span>
-        <span class="next-sub">{next.type} · {categoryLabel[next.category]} →</span>
+    <a href={`/proiecte/${next.slug}/`} class="next-project dark">
+      <div class="next-bg parallax-host"><Image src={coverFor(next)} alt={`${next.name} – ${next.type.toLowerCase()}, Pal Art`} widths={[800, 1400, 2000]} sizes="100vw" data-parallax="0.15" /></div>
+      <div class="next-in">
+        <p class="eyebrow">Proiectul următor</p>
+        <h2>{next.name}</h2>
+        <span>Explorează →</span>
       </div>
     </a>
   </article>
 
   <div class="lb" data-lb aria-hidden="true" role="dialog" aria-label="Galerie foto">
-    <img data-lb-img alt="" />
-    <button class="lb-close" data-lb-close aria-label="Închide">Închide ✕</button>
-    <button class="lb-prev" data-lb-prev aria-label="Anterior">←</button>
-    <button class="lb-next" data-lb-next aria-label="Următor">→</button>
+    <img data-lb-img alt={alt} />
+    <button class="lb-close" data-lb-close aria-label="Închide">Închide ×</button>
+    <button class="lb-prev" data-lb-prev aria-label="Imaginea anterioară">←</button>
+    <button class="lb-next" data-lb-next aria-label="Imaginea următoare">→</button>
     <span class="lb-count" data-lb-count></span>
   </div>
   <script type="application/json" data-lb-data set:html={JSON.stringify(lightbox)} />
@@ -116,7 +117,7 @@ const pos = projects.indexOf(project) + 1;
       count.textContent = `${String(i + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
       items[(i + 1) % items.length] && (new Image().src = items[(i + 1) % items.length].src);
     };
-    const open = (n: number) => { show(n); lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); (window as any).__lenis?.stop(); document.querySelector('.cursor')?.classList.remove('on'); };
+    const open = (n: number) => { show(n); lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); (window as any).__lenis?.stop(); };
     const close = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); (window as any).__lenis?.start(); };
     document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => b.addEventListener('click', () => open(+b.dataset.open!)));
     lb.querySelector('[data-lb-close]')!.addEventListener('click', close);
@@ -139,54 +140,54 @@ const pos = projects.indexOf(project) + 1;
 </script>
 
 <style>
-  .p-head { padding-top: calc(var(--header-h) + clamp(3rem, 7vw, 7rem)); padding-bottom: clamp(2rem, 4vw, 3.5rem); }
-  .p-top { display: flex; justify-content: space-between; align-items: center; }
-  .back:hover { color: var(--ink); }
-  .p-pos { font-size: 0.75rem; letter-spacing: 0.2em; color: var(--muted); }
-  .p-title { margin-top: 1.5rem; }
-  .wrap-wide { padding-inline: clamp(0.5rem, 1.5vw, 1.5rem); }
-  .cover-frame { display: block; width: 100%; height: min(88svh, 62vw); min-height: 420px; cursor: zoom-in; }
-  .cover-frame :global(img) { width: 100%; height: 118%; object-fit: cover; margin-top: -9%; }
-
-  .p-info { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(2rem, 6vw, 7rem); padding-block: clamp(4rem, 8vw, 8rem); align-items: start; }
-  .p-info .lead { margin: 0; }
-  .p-services ul { list-style: none; margin: 1.5rem 0 0; padding: 0; }
-  .p-services li { display: grid; grid-template-columns: 2.5rem 1fr; padding-block: 0.95rem; border-top: 1px solid var(--line); }
-  .p-services li:last-child { border-bottom: 1px solid var(--line); }
-  .p-services li span { font-family: var(--serif); font-style: italic; color: var(--bronze); }
-
-  .p-gallery { display: grid; gap: clamp(1rem, 2.5vw, 2.5rem); padding-bottom: clamp(4rem, 8vw, 8rem); }
-  .row { display: grid; gap: clamp(1rem, 2.5vw, 2.5rem); align-items: start; }
-  .row-full { grid-template-columns: 1fr; }
-  .row-full .g-item { max-height: 92svh; }
-  .row-pair { grid-template-columns: 1fr 1fr; }
-  .row-offset { grid-template-columns: 1.35fr 1fr; align-items: end; }
-  .row-offset .g-item:last-child { margin-bottom: clamp(2rem, 8vw, 8rem); }
-  .g-item { display: block; width: 100%; aspect-ratio: var(--ar); cursor: zoom-in; }
-  .row-full .g-item { aspect-ratio: auto; }
-  .row-full .g-item :global(img) { max-height: 92svh; }
-  @media (max-width: 760px) { .p-info, .row-pair, .row-offset { grid-template-columns: 1fr; } .row-offset .g-item:last-child { margin-bottom: 0; } }
-
-  .p-cta { text-align: center; display: grid; justify-items: center; gap: 1.75rem; padding-block: clamp(3rem, 6vw, 6rem) clamp(5rem, 10vw, 9rem); }
-  .p-cta :global(em) { color: var(--bronze); }
-
-  .p-next { position: relative; display: block; overflow: hidden; height: min(80svh, 720px); }
+  .project-title { padding-top: 200px; padding-bottom: 60px; }
+  .pt-top { display: flex; justify-content: space-between; align-items: center; }
+  .pt-top > span { font-style: italic; color: var(--bronze); font-size: 18px; }
+  .project-title h1 { font-size: clamp(64px, 9vw, 140px); line-height: 0.92; letter-spacing: -0.05em; margin: 40px 0 0; }
+  .project-cover { display: block; width: calc(100% - var(--pad) * 2); margin: 0 var(--pad); height: 82vh; min-height: 440px; padding: 0; border: 0; background: var(--stone); cursor: zoom-in; }
+  .project-cover :global(img) { width: 100%; object-fit: cover; }
+  .project-intro { display: grid; grid-template-columns: 7fr 5fr; gap: 100px; align-items: start; }
+  .project-intro > p { font-size: clamp(32px, 3.5vw, 52px); line-height: 1.15; letter-spacing: -0.03em; font-weight: 300; margin: 0; }
+  .related { margin-top: 26px; font-size: 13px; color: var(--taupe); }
+  .related a { color: var(--ink); border-bottom: 1px solid var(--bronze); }
+  .gallery { padding-top: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: dense; gap: 22px; }
+  .g-item { padding: 0; border: 0; background: none; cursor: zoom-in; display: block; }
+  .g-item.wide { grid-column: span 2; grid-row: span 2; }
+  .g-item.wide .image-wrap { aspect-ratio: auto; height: 100%; }
+  .g-item .image-wrap :global(img) { transition: transform 1.2s var(--ease); }
+  .g-item:hover .image-wrap :global(img) { transform: scale(1.04); }
+  .g-item:hover .view-cursor { opacity: 1; transform: translate(-50%, -50%); }
+  .project-cta { text-align: center; display: grid; justify-items: center; gap: 10px; padding-top: 60px; }
+  .project-cta .h-section { margin-bottom: 30px; }
+  .next-project { position: relative; display: grid; place-items: center; height: 80vh; min-height: 480px; overflow: hidden; text-align: center; }
   .next-bg { position: absolute; inset: 0; }
-  .next-bg :global(img) { width: 100%; height: 118%; margin-top: -9%; object-fit: cover; opacity: 0.55; transition: opacity 1s var(--ease), scale 1.6s var(--ease); }
-  .p-next:hover .next-bg :global(img) { opacity: 0.75; scale: 1.03; }
-  .next-in { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 1rem; padding-bottom: clamp(2.5rem, 5vw, 4.5rem); }
-  .next-in .eyebrow { color: rgba(244,239,231,.75); }
-  .next-sub { font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; }
+  .next-bg :global(img) { width: 100%; object-fit: cover; opacity: 0.45; transition: opacity 1s var(--ease); }
+  .next-project:hover .next-bg :global(img) { opacity: 0.65; }
+  .next-in { position: relative; display: grid; justify-items: center; gap: 22px; }
+  .next-in .eyebrow { color: var(--light-bronze); }
+  .next-in h2 { font-size: clamp(58px, 7vw, 100px); letter-spacing: -0.045em; line-height: 1; margin: 0; }
+  .next-in span { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: 6px; }
 
   .lb { position: fixed; inset: 0; z-index: 95; background: rgba(15, 13, 10, 0.96); display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity 0.6s var(--ease); color: var(--paper); }
   .lb.open { opacity: 1; pointer-events: auto; }
-  .lb img { max-width: 92vw; max-height: 86svh; object-fit: contain; opacity: 0; transform: scale(0.98); transition: opacity 0.6s var(--ease), transform 0.8s var(--ease); }
+  .lb img { max-width: 90vw; max-height: 84svh; object-fit: contain; opacity: 0; transform: scale(0.98); transition: opacity 0.6s var(--ease), transform 0.8s var(--ease); }
   .lb img.ready { opacity: 1; transform: none; }
-  .lb button { position: absolute; font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; padding: 1rem; }
-  .lb-close { top: 1rem; right: 1.5rem; }
-  .lb-prev, .lb-next { top: 50%; transform: translateY(-50%); font-size: 1.6rem; width: 64px; height: 64px; border: 1px solid var(--line-light) !important; border-radius: 50%; display: grid; place-items: center; padding: 0 !important; transition: background 0.4s, color 0.4s; }
+  .lb button { position: absolute; background: none; border: 0; color: inherit; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; padding: 16px; }
+  .lb-close { top: 18px; right: 24px; }
+  .lb-prev, .lb-next { top: 50%; transform: translateY(-50%); font-size: 22px !important; width: 60px; height: 60px; border: 1px solid var(--rule-dark) !important; border-radius: 50%; display: grid; place-items: center; padding: 0 !important; transition: background 0.4s, color 0.4s; }
   .lb-prev:hover, .lb-next:hover { background: var(--paper); color: var(--ink); }
-  .lb-prev { left: 1.5rem; } .lb-next { right: 1.5rem; }
-  .lb-count { position: absolute; bottom: 1.5rem; left: 50%; transform: translateX(-50%); font-size: 0.75rem; letter-spacing: 0.2em; color: var(--muted-light); }
-  @media (max-width: 760px) { .lb-prev, .lb-next { top: auto; bottom: 1rem; transform: none; width: 52px; height: 52px; } }
+  .lb-prev { left: 24px; } .lb-next { right: 24px; }
+  .lb-count { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 12px; letter-spacing: 0.2em; font-style: italic; color: var(--light-bronze); }
+  @media (max-width: 800px) {
+    .project-title { padding-top: 140px; padding-bottom: 40px; }
+    .project-title h1 { font-size: 58px; }
+    .project-cover { width: calc(100% - 40px); margin: 0 20px; height: 62vh; }
+    .project-intro { grid-template-columns: 1fr; gap: 50px; }
+    .project-intro > p { font-size: 27px; }
+    .gallery { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .g-item.wide { grid-column: 1 / -1; grid-row: auto; }
+    .g-item.wide .image-wrap { aspect-ratio: 4 / 3; }
+    .next-project { height: 60vh; }
+    .lb-prev, .lb-next { top: auto; bottom: 14px; transform: none; width: 50px; height: 50px; }
+  }
 </style>

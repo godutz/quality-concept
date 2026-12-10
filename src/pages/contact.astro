@@ -3,43 +3,39 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
 import { imagesFor } from '../data/projects';
-const side = imagesFor('sentosa')[5];
+const side = imagesFor('kohe')[1];
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+const contactSchema = { '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Contact Pal Art', about: { '@id': `${site.url}/#business` } };
 ---
-<Base title="Contact" description="Cere o ofertă personalizată pentru mobilier la comandă. Pal Art, Cluj: 0742 910 954, office.palart@gmail.com.">
-  <section class="wrap contact">
-    <div class="c-left">
-      <p class="eyebrow" data-reveal>Contact</p>
-      <h1 class="display" data-split>Să vorbim<br /><em>despre spațiu.</em></h1>
-      <p class="lead muted" data-reveal style="--d:300">Spuneți-ne câteva cuvinte despre proiect și revenim cu o propunere și o ofertă personalizată.</p>
-
-      <dl class="c-info">
-        <div data-reveal style="--d:350"><dt>Telefon</dt><dd><a class="link-line" href={site.phoneHref}>{site.phone}</a></dd></div>
-        <div data-reveal style="--d:420"><dt>Email</dt><dd><a class="link-line" href={`mailto:${site.email}`}>{site.email}</a></dd></div>
-        <div data-reveal style="--d:490"><dt>Atelier</dt><dd>{site.city}, România</dd></div>
-      </dl>
-
-      <div class="frame c-img" data-reveal="mask" style="--d:300">
-        <Image src={side} alt="Proiect Sentosa – Pal Art" widths={[500, 900]} sizes="(max-width: 900px) 100vw, 40vw" />
+<Base title="Contact Pal Art: ofertă mobilier la comandă Cluj" rawTitle description={`Cere o ofertă pentru mobilă la comandă în Cluj: ${site.phone}, ${site.email}. Pal Art, atelier de mobilier din Cluj-Napoca.`} crumbs={[{ name: 'Contact', href: '/contact/' }]} schema={[contactSchema]}>
+  <section class="section contact">
+    <div class="contact-left">
+      <p class="eyebrow fade">Contact</p>
+      <h1 class="h-page" data-split>Să vorbim<br />despre <em>spațiu.</em></h1>
+      <p class="intro fade" style="--d:300">Spuneți-ne câteva cuvinte despre proiect și revenim cu o propunere și o ofertă personalizată.</p>
+      <div class="contact-info">
+        <div class="fade"><span>Telefon</span><a href={site.phoneHref}>{site.phone}</a></div>
+        <div class="fade" style="--d:80"><span>Email</span><a href={`mailto:${site.email}`}>{site.email}</a></div>
+        <div class="fade" style="--d:160"><span>Atelier</span><p>{site.city}, România</p></div>
       </div>
+      <div class="image-wrap reveal c-img"><Image src={side} alt="KOHE – cafenea, mobilier la comandă Pal Art Cluj" widths={[500, 900]} sizes="(max-width: 800px) 100vw, 45vw" /></div>
     </div>
 
-    <form class="c-form" data-form data-endpoint={endpoint} data-email={site.email} novalidate>
-      <fieldset class="types" data-reveal>
-        <legend class="eyebrow">Tip proiect</legend>
-        <label><input type="radio" name="tip" value="Rezidențial" checked /><span>Rezidențial</span></label>
-        <label><input type="radio" name="tip" value="Comercial" /><span>Comercial</span></label>
-        <label><input type="radio" name="tip" value="Consultanță" /><span>Consultanță</span></label>
+    <form class="contact-form fade" data-form data-endpoint={endpoint} data-email={site.email} novalidate>
+      <p class="eyebrow">Solicită o ofertă</p>
+      <fieldset class="types">
+        <legend>Tip proiect</legend>
+        <label><input type="radio" name="tip" value="Rezidențial" checked /><span class="pill">Rezidențial</span></label>
+        <label><input type="radio" name="tip" value="Comercial" /><span class="pill">Comercial</span></label>
+        <label><input type="radio" name="tip" value="Consultanță" /><span class="pill">Consultanță</span></label>
       </fieldset>
-      <div class="f" data-reveal style="--d:80"><input id="nume" name="nume" required placeholder=" " autocomplete="name" /><label for="nume">Numele dumneavoastră</label></div>
-      <div class="f-row">
-        <div class="f" data-reveal style="--d:140"><input id="email" name="email" type="email" required placeholder=" " autocomplete="email" /><label for="email">Email</label></div>
-        <div class="f" data-reveal style="--d:200"><input id="telefon" name="telefon" type="tel" required placeholder=" " autocomplete="tel" /><label for="telefon">Telefon</label></div>
-      </div>
-      <div class="f" data-reveal style="--d:260"><textarea id="mesaj" name="mesaj" rows="5" required placeholder=" "></textarea><label for="mesaj">Despre proiect: spațiu, dimensiuni, termen</label></div>
-      <label class="gdpr" data-reveal style="--d:320"><input type="checkbox" name="gdpr" required /> <span>Sunt de acord cu prelucrarea datelor conform <a href="/politica-de-confidentialitate/" class="link-line">politicii de confidențialitate</a>.</span></label>
-      <input type="text" name="_gotcha" class="sr-only" tabindex="-1" autocomplete="off" />
-      <button type="submit" class="btn solid send" data-reveal style="--d:380" data-magnetic>Trimite mesajul <span class="arrow">→</span></button>
+      <label class="field"><input name="nume" required placeholder=" " autocomplete="name" /><span>Numele dumneavoastră</span></label>
+      <label class="field"><input name="email" type="email" required placeholder=" " autocomplete="email" /><span>Email</span></label>
+      <label class="field"><input name="telefon" type="tel" required placeholder=" " autocomplete="tel" /><span>Telefon</span></label>
+      <label class="field"><textarea name="mesaj" rows="4" required placeholder=" "></textarea><span>Despre proiect: spațiu, dimensiuni, termen</span></label>
+      <label class="check"><input type="checkbox" name="gdpr" required /><span>Sunt de acord cu prelucrarea datelor conform <a href="/politica-de-confidentialitate/">politicii de confidențialitate</a>.</span></label>
+      <input type="text" name="_gotcha" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button type="submit" class="button submit" data-magnetic>Trimite mesajul <b>→</b></button>
       <p class="f-status" data-status role="status" aria-live="polite"></p>
     </form>
   </section>
@@ -75,33 +71,32 @@ const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
 </script>
 
 <style>
-  .contact { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 7vw, 8rem); padding-top: calc(var(--header-h) + clamp(3rem, 7vw, 7rem)); padding-bottom: clamp(5rem, 10vw, 9rem); }
-  .c-left h1 { margin: 1.5rem 0 2rem; }
-  .c-left :global(em) { color: var(--bronze); }
-  .c-info { margin: 3rem 0 0; display: grid; gap: 1.25rem; }
-  .c-info div { display: grid; grid-template-columns: 7rem 1fr; border-top: 1px solid var(--line); padding-top: 1.25rem; }
-  .c-info dt { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
-  .c-info dd { margin: 0; font-family: var(--serif); font-size: 1.35rem; }
-  .c-img { aspect-ratio: 4 / 3; margin-top: 3rem; }
-
-  .c-form { display: grid; gap: 2rem; align-content: start; position: sticky; top: 120px; padding-top: 1rem; }
-  .types { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
-  .types legend { margin-bottom: 1rem; }
+  .contact { display: grid; grid-template-columns: 6fr 5fr; gap: 90px; padding-top: 200px; align-items: start; }
+  .intro { font-size: 20px; color: var(--taupe); max-width: 520px; }
+  .contact-info { margin-top: 50px; }
+  .contact-info div { display: grid; grid-template-columns: 120px 1fr; padding: 20px 0; border-top: 1px solid var(--rule); align-items: baseline; }
+  .contact-info span { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--taupe); }
+  .contact-info a, .contact-info p { font-size: 22px; margin: 0; }
+  .contact-info a:hover { color: var(--bronze); }
+  .c-img { margin-top: 50px; }
+  .contact-form { position: sticky; top: 110px; background: var(--stone); padding: 55px; }
+  .types { border: 0; padding: 0; margin: 34px 0 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .types legend { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--taupe); margin-bottom: 14px; }
   .types label { cursor: pointer; }
   .types input { position: absolute; opacity: 0; pointer-events: none; }
-  .types span { display: inline-block; padding: 0.7rem 1.2rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.85rem; transition: all 0.4s var(--ease); }
-  .types input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .types input:focus-visible + span { outline: 2px solid var(--bronze); outline-offset: 2px; }
-  .f { position: relative; }
-  .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-  .f input, .f textarea { width: 100%; font: inherit; font-size: 1.1rem; background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 1.6rem 0 0.7rem; color: var(--ink); outline: none; resize: vertical; transition: border-color 0.4s; border-radius: 0; }
-  .f input:focus, .f textarea:focus { border-color: var(--ink); }
-  .f label { position: absolute; left: 0; top: 1.6rem; color: var(--muted); pointer-events: none; transition: transform 0.5s var(--ease), font-size 0.5s var(--ease), color 0.4s; transform-origin: left top; }
-  .f input:focus + label, .f input:not(:placeholder-shown) + label, .f textarea:focus + label, .f textarea:not(:placeholder-shown) + label { transform: translateY(-1.4rem) scale(0.78); color: var(--bronze); }
-  .tried .f :invalid { border-color: #b0563f; }
-  .gdpr { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.85rem; color: var(--muted); }
-  .gdpr input { margin-top: 0.25rem; accent-color: var(--ink); }
-  .send { justify-self: start; }
-  .f-status { min-height: 1.5em; margin: 0; font-size: 0.9rem; color: var(--bronze); }
-  @media (max-width: 900px) { .contact, .f-row { grid-template-columns: 1fr; } .c-form { position: static; } }
+  .types .pill { font-size: 13px; }
+  .types input:checked + .pill { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .types input:focus-visible + .pill { outline: 2px solid var(--bronze); outline-offset: 2px; }
+  .check { display: flex; gap: 12px; align-items: flex-start; font-size: 13px; color: var(--taupe); margin: 28px 0; }
+  .check input { margin-top: 3px; accent-color: var(--ink); }
+  .check a { text-decoration: underline; text-underline-offset: 3px; }
+  .submit { width: 100%; background: var(--ink); color: var(--paper); }
+  .submit:hover { background: var(--bronze); border-color: var(--bronze); }
+  .f-status { min-height: 1.5em; margin: 14px 0 0; font-size: 14px; color: var(--bronze); }
+  @media (max-width: 800px) {
+    .contact { grid-template-columns: 1fr; gap: 50px; padding-top: 140px; }
+    .contact-form { position: static; padding: 34px 22px; margin: 0 -20px; }
+    .contact-info div { grid-template-columns: 90px 1fr; }
+    .contact-info a, .contact-info p { font-size: 18px; }
+  }
 </style>

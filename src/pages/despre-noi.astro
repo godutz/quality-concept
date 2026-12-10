@@ -4,113 +4,137 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { site, services, materials } from '../data/site';
 import about from '../assets/site/about.jpg';
-import portrait from '../assets/site/about-portrait.jpg';
 import a1 from '../assets/site/atelier-1.jpg';
 import a3 from '../assets/site/atelier-3.jpg';
 import a4 from '../assets/site/atelier-4.jpg';
 import a5 from '../assets/site/atelier-5.jpg';
 const values = [
-  { t: 'Profesionalism', d: 'Respectăm întotdeauna termenele de livrare și livrăm proiecte de cea mai înaltă calitate. Echipa noastră, dedicată și experimentată, se reflectă constant în rezultate.' },
-  { t: 'Respect pentru client', d: 'Ne străduim să înțelegem nevoile și dorințele fiecărui client și să oferim soluții personalizate, indiferent de mărimea sau complexitatea proiectului.' },
-  { t: 'Atenție la detalii', d: 'Fiecare proiect este finalizat cu atenție la cele mai mici detalii, pentru un produs finit de calitate superioară.' },
-  { t: 'Calitate', d: 'Folosim materiale de cea mai înaltă calitate și respectăm standardele industriale în procesul de producție. Calitatea este în centrul filosofiei noastre.' },
+  { t: 'Profesionalism', d: 'Respectăm întotdeauna termenele de livrare și livrăm proiecte de cea mai înaltă calitate.' },
+  { t: 'Respect pentru client', d: 'Înțelegem nevoile fiecărui client și oferim soluții personalizate, indiferent de mărimea proiectului.' },
+  { t: 'Atenție la detalii', d: 'Fiecare proiect este finalizat cu atenție la cele mai mici detalii.' },
+  { t: 'Calitate', d: 'Folosim materiale de cea mai înaltă calitate și respectăm standardele industriale.' },
 ];
+const strip = [[a1, 520], [a3, 380], [a4, 460], [a5, 340]] as const;
+const svcLinks = [['/mobila-bucatarie-cluj/', '/dressing-la-comanda-cluj/', '/amenajari-interioare-cluj/'], ['/amenajari-interioare-cluj/', '/mobilier-birouri-cluj/', '/mobilier-horeca-cluj/']];
 ---
-<Base title="Despre atelier" description="Pal Art: o echipă de 11 specialiști cu peste 17 ani de experiență în proiectarea și producția de mobilier la comandă, în Cluj." image={about}>
-  <PageHead eyebrow="Atelierul Pal Art" title="Meșteșug, tehnică <em>și răbdare.</em>" intro="Din 2005 transformăm idei în mobilier care durează: pentru branduri internaționale, restaurante, clinici și case." />
+<Base title="Despre Pal Art: atelier de mobilier la comandă în Cluj" description={`Pal Art: atelier de mobilier la comandă din Cluj-Napoca, din ${site.founded}. ${site.team} specialiști, producție în atelier propriu, proiecte pentru case, birouri și HoReCa.`} image={about} crumbs={[{ name: 'Despre noi', href: '/despre-noi/' }]}>
+  <PageHead eyebrow="Atelierul" title="Meșteșug, tehnică<br />și <em>răbdare.</em>" intro={`Din ${site.founded} transformăm idei în mobilier care durează: pentru branduri internaționale, restaurante, clinici și case din Cluj și din împrejurimi.`} />
 
-  <div class="wrap-wide">
-    <div class="frame big parallax-host" data-reveal="mask">
-      <Image src={about} alt="Atelierul de producție Pal Art" widths={[800, 1400, 2200]} sizes="100vw" loading="eager" data-parallax="0.1" />
-    </div>
+  <div class="wide-photo image-wrap reveal parallax-host">
+    <Image src={about} alt="Echipa Pal Art în atelierul de mobilier din Cluj-Napoca" widths={[800, 1400, 2200]} sizes="100vw" loading="eager" data-parallax="0.1" />
   </div>
 
-  <section class="section wrap story">
-    <div class="story-l">
-      <p class="eyebrow" data-reveal>Cine suntem</p>
-      <div class="frame portrait" data-reveal="mask" style="--d:150">
-        <Image src={portrait} alt="Detaliu de execuție în atelierul Pal Art" widths={[500, 900]} sizes="(max-width: 900px) 100vw, 30vw" />
-      </div>
-    </div>
-    <div class="story-r">
-      <p class="lead" data-reveal>Pal Art se remarcă prin angajamentul unei echipe de {site.team} specialiști dedicați, cu o experiență colectivă de peste 17 ani în producția și proiectarea mobilierului personalizat.</p>
+  <section class="section about-copy">
+    <p class="eyebrow fade">Cine suntem</p>
+    <div>
+      <p class="lead" data-split>Pal Art se remarcă prin angajamentul unei echipe de {site.team} specialiști dedicați, care proiectează și produce mobilier personalizat în Cluj din {site.founded}.</p>
       <div class="cols">
-        <p data-reveal>Avem o abordare distinctă pentru proiectele rezidențiale și comerciale, concentrându-ne pe soluții personalizate care răspund nevoilor specifice ale fiecărui client. Ce ne diferențiază este capacitatea de a îmbina abilitățile tehnice avansate cu un design inovativ.</p>
-        <p data-reveal style="--d:120">Fiecare proiect este abordat cu o perspectivă personalizată, ținând cont de cerințele unice ale spațiului și ale utilizatorului final. Ne angajăm să asigurăm durabilitatea în timp a fiecărei piese. Pal Art nu oferă doar produse, ci creează experiențe prin mobilier.</p>
+        <p class="fade">Avem o abordare distinctă pentru proiectele rezidențiale și comerciale, concentrându-ne pe soluții personalizate care răspund nevoilor specifice ale fiecărui client. Ce ne diferențiază este capacitatea de a îmbina abilitățile tehnice avansate cu un design inovativ.</p>
+        <p class="fade" style="--d:120">Fiecare proiect este abordat cu o perspectivă personalizată, ținând cont de cerințele unice ale spațiului și ale utilizatorului final. Ne angajăm să asigurăm durabilitatea în timp a fiecărei piese. Pal Art nu oferă doar produse, ci creează experiențe prin mobilier.</p>
       </div>
     </div>
   </section>
 
-  <section class="on-dark section vision">
-    <div class="wrap vision-in">
-      <p class="eyebrow" data-reveal>Viziune</p>
-      <p class="vision-quote" data-split>Să fim mereu în avangardă, prin <em>inovație,</em> adaptare la tehnologie și îmbunătățirea continuă a calității.</p>
-      <p class="muted vision-p" data-reveal>Investim constant în formarea echipei și în abilitățile tehnice, astfel încât să putem oferi servicii de top. Această abordare ne diferențiază și ne asigură că livrăm întotdeauna proiecte de cea mai înaltă calitate.</p>
-    </div>
-    <div class="wrap strip">
-      {[a1, a3, a4, a5].map((img, i) => (
-        <div class="frame strip-i" data-reveal="mask" style={`--d:${i * 120}`}>
-          <Image src={img} alt="Echipa Pal Art în atelier" widths={[400, 800]} sizes="(max-width: 760px) 50vw, 25vw" />
-        </div>
-      ))}
+  <section class="section short">
+    <p class="eyebrow fade">Pe scurt</p>
+    <dl class="facts fade">
+      <div><dt>Nume</dt><dd>Pal Art (quality-concept.ro), PAL ART SRL</dd></div>
+      <div><dt>Înființat</dt><dd>{site.founded}</dd></div>
+      <div><dt>Echipă</dt><dd>{site.team} oameni: proiectare, producție, montaj</dd></div>
+      <div><dt>Atelier</dt><dd>Cluj-Napoca, județul Cluj</dd></div>
+      <div><dt>Ce facem</dt><dd>Mobilier la comandă pentru case, apartamente, birouri, HoReCa și clinici</dd></div>
+      <div><dt>Clienți</dt><dd>Bombardier, National Instruments, Riverbed, Thomsons, SIG, Darwin, KOHE, Smart Dental</dd></div>
+      <div><dt>Contact</dt><dd><a href={site.phoneHref}>{site.phone}</a> · <a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+    </dl>
+  </section>
+
+  <section class="section dark vision">
+    <p class="eyebrow fade">Viziune</p>
+    <h2 data-split>„Să fim mereu în avangardă, prin inovație, adaptare la tehnologie și îmbunătățirea continuă a <em>calității.</em>”</h2>
+    <p class="fade">Investim constant în formarea echipei și în abilitățile tehnice, astfel încât să putem oferi servicii de top.</p>
+    <div class="workshop-strip">
+      {strip.map(([img, h], i) => <div class="image-wrap reveal" style={`height:${h}px; --d:${i * 120}`}><Image src={img} alt={`Atelierul Pal Art din Cluj – imagine ${i + 1}`} widths={[400, 700, 1000]} sizes="(max-width: 800px) 50vw, 25vw" /></div>)}
     </div>
   </section>
 
-  <section class="section wrap">
-    <div class="vals-head">
-      <p class="eyebrow" data-reveal>Valori</p>
-      <h2 class="h2" data-split>Principiile care ne<br /><em>ghidează munca.</em></h2>
-    </div>
-    <div class="vals">
-      {values.map((v, i) => (
-        <div class="val" data-reveal style={`--d:${i * 100}`}>
-          <span class="val-n">0{i + 1}</span>
-          <h3 class="h3">{v.t}</h3>
-          <p class="muted">{v.d}</p>
-        </div>
-      ))}
+  <section class="section values">
+    <p class="eyebrow fade">Valorile noastre</p>
+    <div class="values-grid">
+      {values.map((v, i) => <article class="fade" style={`--d:${i * 100}`}><i>{String(i + 1).padStart(2, '0')}</i><h3>{v.t}</h3><p>{v.d}</p></article>)}
     </div>
   </section>
 
-  <section class="section-tight wrap svc">
-    <p class="eyebrow" data-reveal>Servicii</p>
-    <div class="svc-grid">
+  <section class="section services-panels">
+    <p class="eyebrow fade">Servicii</p>
+    <div class="panels">
       {services.map((s, i) => (
-        <div class="svc-i" data-reveal style={`--d:${i * 150}`}>
-          <h3 class="h3">{s.title}</h3>
-          <p class="muted">{s.text}</p>
-          <ul>{s.items.map((it) => <li>{it}</li>)}</ul>
-        </div>
+        <article class="fade" style={`--d:${i * 120}`}>
+          <span>0{i + 1}</span>
+          <h2 set:html={i === 0 ? 'Mobilier<br /><em>la comandă</em>' : 'Consultanță în proiectare<br /><em>și soluții de execuție</em>'} />
+          <p>{s.text}</p>
+          <div class="tags">{s.items.map((t, j) => <a href={svcLinks[i][j % 3]}>{t}</a>)}</div>
+        </article>
       ))}
     </div>
-    <p class="mats" data-reveal>Lucrăm cu: {materials.map((m, i) => <span>{m}{i < materials.length - 1 ? ', ' : '.'}</span>)}</p>
+  </section>
+
+  <section class="section material-list">
+    <p class="eyebrow fade">Materiale</p>
+    <h2 class="h-section" data-split>Lucrăm cu materiale<br /><em>care îmbătrânesc frumos.</em></h2>
+    <div class="mat-grid">{materials.map((m, i) => <span class="fade" style={`--d:${(i % 2) * 80}`}><i>{String(i + 1).padStart(2, '0')}</i>{m}</span>)}</div>
   </section>
 </Base>
 <style>
-  .wrap-wide { padding-inline: clamp(0.5rem, 1.5vw, 1.5rem); }
-  .big { height: min(85svh, 60vw); min-height: 380px; }
-  .story { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(2rem, 6vw, 7rem); }
-  .portrait { aspect-ratio: 3 / 4; margin-top: 2rem; max-width: 420px; }
-  .story-r .lead { margin-top: 0; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; color: #3a352d; }
-  .vision-in { display: grid; gap: 2rem; }
-  .vision-quote { font-family: var(--serif); font-weight: 300; font-size: clamp(2rem, 1.2rem + 3.2vw, 4.6rem); line-height: 1.08; letter-spacing: -0.025em; max-width: 22ch; margin: 0; }
-  .vision-quote :global(em) { color: var(--bronze-2); }
-  .vision-p { max-width: 52ch; margin-left: auto; }
-  .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: clamp(3rem, 6vw, 6rem); }
-  .strip-i { aspect-ratio: 3 / 4; }
-  .strip-i:nth-child(even) { margin-top: 4rem; }
-  .vals-head { margin-bottom: 3rem; } .vals-head :global(em) { color: var(--bronze); }
-  .vals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
-  .val { border-top: 1px solid var(--line); padding-top: 1.5rem; display: grid; gap: 1rem; align-content: start; }
-  .val-n { font-family: var(--serif); font-style: italic; color: var(--bronze); }
-  .val p { margin: 0; font-size: 0.95rem; }
-  .svc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); margin-top: 2rem; }
-  .svc-i { display: grid; gap: 1.25rem; align-content: start; padding: clamp(1.5rem, 3vw, 3rem); background: var(--paper-2); }
-  .svc-i p { margin: 0; }
-  .svc-i ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .svc-i li { font-size: 0.8rem; padding: 0.45rem 0.9rem; border: 1px solid var(--line); border-radius: 999px; }
-  .mats { margin-top: 3rem; font-family: var(--serif); font-style: italic; font-size: 1.25rem; color: var(--muted); max-width: 70ch; }
-  @media (max-width: 900px) { .story, .cols, .svc-grid { grid-template-columns: 1fr; } .vals { grid-template-columns: 1fr 1fr; } .strip { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 520px) { .vals { grid-template-columns: 1fr; } }
+  .wide-photo { aspect-ratio: auto; height: 85vh; min-height: 420px; margin: 0 var(--pad); }
+  .wide-photo :global(img) { height: 116%; margin-top: -8%; }
+  .about-copy { display: grid; grid-template-columns: 4fr 8fr; gap: 60px; align-items: start; }
+  .lead { font-size: clamp(28px, 2.8vw, 40px); line-height: 1.25; letter-spacing: -0.02em; font-weight: 300; margin-bottom: 50px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+  .cols p { font-size: 18px; line-height: 1.7; color: var(--taupe); }
+  .short { display: grid; grid-template-columns: 4fr 8fr; gap: 60px; padding-top: 0; align-items: start; }
+  .facts { margin: 0; }
+  .facts div { display: grid; grid-template-columns: 160px 1fr; padding: 16px 0; border-top: 1px solid var(--rule); }
+  .facts dt { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--taupe); padding-top: 4px; }
+  .facts dd { margin: 0; font-size: 17px; }
+  .facts a:hover { color: var(--bronze); }
+  .vision .eyebrow { color: var(--light-bronze); }
+  .vision h2 { font-size: clamp(38px, 4.3vw, 62px); line-height: 1.1; letter-spacing: -0.035em; max-width: 1250px; margin: 40px 0 30px; }
+  .vision h2 :global(em) { color: var(--light-bronze); }
+  .vision > p:not(.eyebrow) { color: #c9c0b3; max-width: 560px; }
+  .workshop-strip { display: grid; grid-template-columns: 1.2fr 1fr 1fr 0.9fr; gap: 18px; align-items: end; margin-top: 90px; }
+  .workshop-strip .image-wrap { aspect-ratio: auto; }
+  .values-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 50px; }
+  .values-grid article { border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); padding: 30px 30px 40px; }
+  .values-grid article:first-child { border-left: 0; padding-left: 0; }
+  .values-grid i { font-style: italic; color: var(--bronze); }
+  .values-grid h3 { font-size: 28px; margin: 60px 0 16px; letter-spacing: -0.02em; }
+  .values-grid p { color: var(--taupe); line-height: 1.7; margin: 0; }
+  .services-panels { background: var(--stone); }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 50px; }
+  .panels article { background: var(--paper); padding: 55px; }
+  .panels span { font-style: italic; color: var(--bronze); }
+  .panels h2 { font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 50px 0 26px; }
+  .panels p { color: var(--taupe); line-height: 1.75; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+  .tags a { border: 1px solid #afa69a; border-radius: 99px; padding: 8px 15px; font-size: 12px; transition: 0.4s; }
+  .tags a:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .mat-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 80px; margin-top: 70px; }
+  .mat-grid span { display: grid; grid-template-columns: 60px 1fr; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--rule); font-size: 32px; font-weight: 300; letter-spacing: -0.02em; }
+  .mat-grid i { font-size: 14px; font-style: italic; color: var(--bronze); }
+  @media (max-width: 800px) {
+    .wide-photo { margin: 0 20px; height: 55vh; }
+    .short { grid-template-columns: 1fr; gap: 24px; }
+    .facts div { grid-template-columns: 1fr; gap: 4px; }
+    .about-copy, .cols { grid-template-columns: 1fr; gap: 30px; }
+    .workshop-strip { grid-template-columns: 1fr 1fr; margin-top: 50px; }
+    .workshop-strip .image-wrap { height: 220px !important; }
+    .values-grid { grid-template-columns: 1fr; }
+    .values-grid article { border-left: 0; padding-left: 0; }
+    .values-grid h3 { margin-top: 26px; }
+    .panels { grid-template-columns: 1fr; }
+    .panels article { padding: 34px 26px; }
+    .panels h2 { font-size: 34px; margin-top: 30px; }
+    .mat-grid { grid-template-columns: 1fr; }
+    .mat-grid span { font-size: 24px; grid-template-columns: 44px 1fr; }
+  }
 </style>

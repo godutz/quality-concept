@@ -8,14 +8,15 @@ export async function getStaticPaths() {
 const { doc } = Astro.props;
 const { Content } = await render(doc);
 ---
-<Base title={doc.data.title}>
-  <section class="wrap legal">
+<Base title={doc.data.title} crumbs={[{ name: doc.data.title, href: `/${doc.id}/` }]}>
+  <section class="section legal">
     <p class="eyebrow">Informații legale</p>
-    <h1 class="h1">{doc.data.title}</h1>
+    <h1 class="h-page">{doc.data.title}</h1>
     <div class="prose"><Content /></div>
   </section>
 </Base>
 <style>
-  .legal { padding-top: calc(var(--header-h) + 6rem); padding-bottom: 8rem; }
-  .legal h1 { margin: 1.5rem 0 3rem; }
+  .legal { padding-top: 200px; }
+  .legal :global(.prose h2::before) { content: none; }
+  @media (max-width: 800px) { .legal { padding-top: 140px; } }
 </style>

@@ -9,36 +9,56 @@ import { site } from '../data/site';
 import defaultOg from '../assets/site/hero-1.jpg';
 import logoMark from '../assets/brand/logo.png';
 
+interface Crumb { name: string; href: string }
 interface Props {
   title?: string;
+  /** Use the title as-is, without the brand suffix */
+  rawTitle?: boolean;
   description?: string;
   image?: ImageMetadata;
   overlayHeader?: boolean;
-  noFooterCta?: boolean;
+  crumbs?: Crumb[];
+  schema?: Record<string, unknown>[];
+  ogType?: string;
 }
-const { title, description = site.description, image = defaultOg, overlayHeader = false } = Astro.props;
-const fullTitle = title ? `${title} | Pal Art – mobilier la comandă Cluj` : 'Pal Art – mobilier la comandă Cluj, comercial și rezidențial';
+const { title, rawTitle = false, description = site.description, image = defaultOg, overlayHeader = false, crumbs = [], schema = [], ogType = 'website' } = Astro.props;
+const fullTitle = !title ? 'Mobilă la comandă Cluj, rezidențial și comercial · Pal Art' : rawTitle ? title : `${title} · Pal Art`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 const ogUrl = new URL(og.src, Astro.site);
 const logoUrl = new URL((await getImage({ src: logoMark, width: 600, format: 'png' })).src, Astro.site);
 
-const jsonLd = {
+const business = {
   '@context': 'https://schema.org',
-  '@type': 'FurnitureStore',
+  '@type': ['FurnitureStore', 'HomeAndConstructionBusiness'],
+  '@id': `${site.url}/#business`,
   name: 'Pal Art',
-  alternateName: 'Quality Concept',
+  legalName: 'PAL ART SRL',
+  alternateName: ['Quality Concept', 'Pal Art Cluj'],
   slogan: 'The concept of quality',
-  url: site.url,
+  description: site.description,
+  url: `${site.url}/`,
   logo: logoUrl.href,
   image: ogUrl.href,
   telephone: '+40742910954',
   email: site.email,
   foundingDate: String(site.founded),
-  address: { '@type': 'PostalAddress', addressLocality: 'Cluj-Napoca', addressCountry: 'RO' },
-  areaServed: 'RO',
-  description: site.description,
+  numberOfEmployees: { '@type': 'QuantitativeValue', value: site.team },
+  address: { '@type': 'PostalAddress', addressLocality: 'Cluj-Napoca', addressRegion: 'Cluj', addressCountry: 'RO' },
+  areaServed: [{ '@type': 'City', name: 'Cluj-Napoca' }, { '@type': 'AdministrativeArea', name: 'Județul Cluj' }, { '@type': 'Country', name: 'România' }],
+  knowsAbout: ['mobilier la comandă', 'mobilă de bucătărie', 'dressinguri la comandă', 'mobilier pentru birouri', 'mobilier HoReCa', 'mobilier pentru clinici', 'mobilă de living', 'design interior', 'amenajări interioare'],
+  makesOffer: [
+    'Mobilă de bucătărie la comandă', 'Mobilă de living la comandă', 'Dressinguri la comandă', 'Mobilier pentru birouri', 'Mobilier HoReCa', 'Mobilier pentru clinici și cabinete stomatologice', 'Amenajări interioare și design',
+  ].map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),
 };
+const breadcrumb = crumbs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ name: 'Acasă', href: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.href, Astro.site).href })),
+    }
+  : null;
+const graph = [business, breadcrumb, ...schema].filter(Boolean);
 ---
 <!doctype html>
 <html lang="ro">
@@ -48,18 +68,23 @@ const jsonLd = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#15130f" />
-    <meta property="og:type" content="website" />
+    <meta name="geo.region" content="RO-CJ" />
+    <meta name="geo.placename" content="Cluj-Napoca" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="ro_RO" />
     <meta property="og:site_name" content="Pal Art" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {graph.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}
     <ClientRouter />
     <script is:inline>
       document.documentElement.classList.add('js');
@@ -67,13 +92,10 @@ const jsonLd = {
     </script>
   </head>
   <body>
-    <div class="preloader on-dark" aria-hidden="true" transition:persist="preloader">
-      <svg class="pl-mark" viewBox="0 0 100 110" fill="none" stroke="currentColor" stroke-width="1.6">
-        <path d="M50 4 L94 29 L94 81 L50 106 L6 81 L6 29 Z" />
-        <path d="M50 4 L50 30 M94 29 L72 42 M6 29 L28 42 M28 42 L50 30 L72 42 L72 68 L50 80 L28 68 Z" />
-        <path d="M39 48 L39 72 M50 54 L50 80 M61 48 L61 72" />
-      </svg>
-      <div class="pl-word"><span>Pal Art</span><small>The concept of quality</small></div>
+    <div class="loader" aria-hidden="true" transition:persist="loader">
+      <svg viewBox="0 0 52 52"><path d="M26 2 48 14.5v23L26 50 4 37.5v-23L26 2Zm0 0v48M4 14.5l22 13 22-13M14 20v12m8-8v13m16-17v12m-8-8v13" /></svg>
+      <div class="loader-word"><strong>PAL ART</strong><small>THE CONCEPT OF QUALITY</small></div>
+      <div class="loader-line"><span></span></div>
     </div>
 
     <Header overlay={overlayHeader} />
@@ -93,23 +115,19 @@ const jsonLd = {
     </script>
 
     <style is:global>
-      .preloader {
-        position: fixed; inset: 0; z-index: 100;
-        display: none; place-items: center; align-content: center; gap: 1.6rem;
-        color: var(--bronze-2);
-      }
-      .intro .preloader { display: grid; }
-      .intro-out .preloader { clip-path: inset(0 0 100% 0); transition: clip-path 1s var(--ease-in-out); }
-      .pl-mark { width: 64px; height: 70px; }
-      .pl-mark path { stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw 1.6s var(--ease-in-out) forwards; }
-      .pl-mark path:nth-child(2) { animation-delay: 0.25s; }
-      .pl-mark path:nth-child(3) { animation-delay: 0.5s; }
+      .loader { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; align-content: center; gap: 22px; background: var(--ink); color: var(--paper); }
+      .intro .loader { display: grid; }
+      .intro-out .loader { clip-path: inset(0 0 100% 0); transition: clip-path 1s var(--ease-in-out); }
+      .loader svg { width: 58px; height: 58px; fill: none; stroke: var(--light-bronze); stroke-width: 1.2; stroke-linejoin: round; }
+      .loader svg path { stroke-dasharray: 420; stroke-dashoffset: 420; animation: draw 1.7s var(--ease-in-out) forwards; }
       @keyframes draw { to { stroke-dashoffset: 0; } }
-      .pl-word { text-align: center; overflow: hidden; }
-      .pl-word span { display: block; font-family: var(--serif); font-weight: 300; font-size: 1.9rem; letter-spacing: 0.32em; text-transform: uppercase; padding-left: 0.32em; animation: up 1.1s 0.5s var(--ease) both; }
-      .pl-word small { display: block; margin-top: 0.4rem; font-size: 0.65rem; letter-spacing: 0.34em; text-transform: uppercase; color: var(--muted-light); animation: up 1.1s 0.7s var(--ease) both; }
+      .loader-word { text-align: center; overflow: hidden; }
+      .loader-word strong { display: block; font-size: 22px; font-weight: 500; letter-spacing: 0.32em; padding-left: 0.32em; animation: up 1s 0.4s var(--ease) both; }
+      .loader-word small { display: block; margin-top: 8px; font-size: 9px; letter-spacing: 0.28em; color: #a69d90; animation: up 1s 0.55s var(--ease) both; }
       @keyframes up { from { transform: translateY(120%); opacity: 0; } }
-      /* hold hero animation until the intro curtain lifts */
+      .loader-line { width: 160px; height: 1px; background: var(--rule-dark); overflow: hidden; }
+      .loader-line span { display: block; height: 100%; background: var(--bronze); transform-origin: left; animation: line 1.7s var(--ease-in-out) both; }
+      @keyframes line { from { transform: scaleX(0); } }
       .intro:not(.intro-out) [data-hero] { visibility: hidden; }
     </style>
   </body>

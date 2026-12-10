@@ -10,11 +10,12 @@ export const site = {
   years: '17+',
   team: 11,
   description:
-    'Pal Art – atelier de mobilier la comandă din Cluj. Proiectăm, producem și montăm mobilier pentru birouri, HoReCa și locuințe, la cele mai înalte standarde.',
+    'Atelier de mobilă la comandă din Cluj, din 2005. Proiectăm, producem în atelierul propriu și montăm bucătării, dressinguri, mobilier de birou și HoReCa. Cere ofertă.',
 };
 
 export const nav = [
   { href: '/proiecte/', label: 'Proiecte' },
+  { href: '/servicii/', label: 'Servicii' },
   { href: '/despre-noi/', label: 'Atelierul' },
   { href: '/proces/', label: 'Proces' },
   { href: '/blog/', label: 'Jurnal' },

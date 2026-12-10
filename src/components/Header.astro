@@ -1,125 +1,67 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/brand/logo.png';
+import Logo from './Logo.astro';
 import { nav, site } from '../data/site';
 interface Props { overlay?: boolean }
 const { overlay = false } = Astro.props;
 const path = Astro.url.pathname;
 ---
-<header class:list={['hdr', { overlay }]} data-header>
-  <div class="hdr-in wrap">
-    <a href="/" class="brand" aria-label={`${site.name} – acasă`}>
-      <Image src={logo} alt="Pal Art – The concept of quality" width={220} loading="eager" class="logo" />
-    </a>
-    <nav class="nav" aria-label="Principal">
-      {nav.map((l) => (
-        <a href={l.href} class:list={['nav-a', { active: path.startsWith(l.href) }]}>
-          <span class="roll" data-text={l.label}><span>{l.label}</span></span>
-        </a>
-      ))}
-    </nav>
-    <a href="/contact/" class="hdr-cta" data-magnetic>Cere ofertă</a>
-    <button class="burger" aria-label="Meniu" aria-expanded="false" data-burger>
-      <span></span><span></span>
-    </button>
-  </div>
+<header class:list={['site-header', { overlay }]} data-header>
+  <Logo />
+  <nav aria-label="Navigare principală">
+    {nav.map((l) => <a href={l.href} class:list={{ current: path.startsWith(l.href) }}>{l.label}</a>)}
+    <a href="/contact/" class="button">Cere ofertă <b>→</b></a>
+  </nav>
+  <button class="menu-toggle" data-menu-open aria-label="Deschide meniul" aria-expanded="false">Meniu</button>
 </header>
-
-<div class="menu on-dark" data-menu aria-hidden="true">
-  <div class="wrap menu-in">
-    <nav class="menu-nav" aria-label="Mobil">
-      {nav.map((l, i) => (
-        <a href={l.href} style={`--i:${i}`}><span class="menu-n">0{i + 1}</span>{l.label}</a>
-      ))}
-    </nav>
-    <div class="menu-foot">
-      <a href={site.phoneHref}>{site.phone}</a>
-      <a href={`mailto:${site.email}`}>{site.email}</a>
-    </div>
-  </div>
+<div class="mobile-menu" data-menu aria-hidden="true">
+  <div class="mm-top"><Logo /><button data-menu-close>Închide</button></div>
+  <nav aria-label="Meniu mobil">{nav.map((l, i) => <a href={l.href} style={`--i:${i}`}><sup>0{i + 1}</sup>{l.label}</a>)}</nav>
+  <a href={site.phoneHref} class="mm-phone">{site.phone}</a>
 </div>
 
 <script>
-  function bindMenu() {
-    const btn = document.querySelector<HTMLButtonElement>('[data-burger]');
-    const menu = document.querySelector<HTMLElement>('[data-menu]');
-    if (!btn || !menu) return;
-    const set = (open: boolean) => {
-      document.body.classList.toggle('menu-open', open);
-      btn.setAttribute('aria-expanded', String(open));
-      menu.setAttribute('aria-hidden', String(!open));
-      const l = (window as any).__lenis; open ? l?.stop() : l?.start();
+  function menu() {
+    const m = document.querySelector<HTMLElement>('[data-menu]');
+    const openBtn = document.querySelector<HTMLElement>('[data-menu-open]');
+    if (!m || !openBtn) return;
+    const set = (on: boolean) => {
+      m.classList.toggle('open', on);
+      m.setAttribute('aria-hidden', String(!on));
+      openBtn.setAttribute('aria-expanded', String(on));
+      document.body.classList.toggle('menu-open', on);
+      const l = (window as any).__lenis; on ? l?.stop() : l?.start();
     };
-    btn.addEventListener('click', () => set(!document.body.classList.contains('menu-open')));
-    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+    openBtn.addEventListener('click', () => set(true));
+    m.querySelector('[data-menu-close]')!.addEventListener('click', () => set(false));
+    m.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
   }
-  document.addEventListener('astro:page-load', bindMenu);
+  document.addEventListener('astro:page-load', menu);
 </script>
 
-<style>
-  .hdr {
-    position: fixed;
-    inset: 0 0 auto 0;
-    z-index: 60;
-    height: var(--header-h);
-    color: var(--ink);
-    transition: transform 0.8s var(--ease), background-color 0.6s var(--ease), color 0.6s var(--ease), height 0.6s var(--ease);
-  }
-  .hdr.overlay { color: var(--paper); }
-  .hdr.scrolled {
-    background: rgba(244, 239, 231, 0.86);
-    backdrop-filter: blur(14px) saturate(1.2);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    color: var(--ink);
-    height: 72px;
-    border-bottom: 1px solid var(--line);
-  }
-  .hdr.hide { transform: translateY(-100%); }
-  :global(body.menu-open) .hdr { color: var(--paper); background: transparent; border-color: transparent; backdrop-filter: none; transform: none; }
-  .hdr-in { height: 100%; display: flex; align-items: center; gap: 2rem; }
-  .brand { display: block; margin-right: auto; }
-  .logo { width: clamp(150px, 14vw, 200px); height: auto; transition: filter 0.6s var(--ease); }
-  .nav { display: flex; gap: clamp(1.25rem, 2.4vw, 2.75rem); }
-  .nav-a { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; position: relative; padding: 0.4rem 0; }
-  .nav-a.active::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; border-radius: 50%; background: var(--bronze); transform: translateX(-50%); }
-  .roll { display: inline-block; overflow: hidden; position: relative; vertical-align: top; }
-  .roll > span { display: inline-block; transition: transform 0.6s var(--ease); }
-  .roll::after { content: attr(data-text); position: absolute; left: 0; top: 100%; transition: transform 0.6s var(--ease); font-style: italic; font-family: var(--serif); letter-spacing: 0.06em; text-transform: none; font-size: 1.05em; }
-  .nav-a:hover .roll > span, .nav-a:hover .roll::after { transform: translateY(-100%); }
-  .hdr-cta {
-    font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500;
-    padding: 0.8rem 1.3rem; border: 1px solid currentColor; border-radius: 999px;
-    transition: background 0.5s var(--ease), color 0.5s var(--ease), transform 0.4s var(--ease);
-  }
-  .hdr-cta:hover { background: var(--bronze); border-color: var(--bronze); color: var(--paper); }
-  .burger { display: none; width: 44px; height: 44px; position: relative; }
-  .burger span { position: absolute; left: 10px; right: 10px; height: 1px; background: currentColor; transition: transform 0.6s var(--ease); }
-  .burger span:first-child { top: 18px; } .burger span:last-child { top: 26px; }
-  :global(body.menu-open) .burger span:first-child { transform: translateY(4px) rotate(45deg); }
-  :global(body.menu-open) .burger span:last-child { transform: translateY(-4px) rotate(-45deg); }
-
-  .menu {
-    position: fixed; inset: 0; z-index: 55;
-    clip-path: inset(0 0 100% 0);
-    transition: clip-path 0.9s var(--ease-in-out);
-    pointer-events: none;
-  }
-  :global(body.menu-open) .menu { clip-path: inset(0 0 0 0); pointer-events: auto; }
-  .menu-in { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 3rem; padding-top: var(--header-h); }
-  .menu-nav { display: flex; flex-direction: column; gap: 0.4rem; }
-  .menu-nav a {
-    font-family: var(--serif); font-weight: 300; font-size: clamp(2.5rem, 10vw, 4.5rem); line-height: 1.1; letter-spacing: -0.03em;
-    display: flex; align-items: baseline; gap: 1rem;
-    transform: translateY(40px); opacity: 0;
-    transition: transform 0.9s var(--ease), opacity 0.9s var(--ease);
-    transition-delay: calc(0.25s + var(--i) * 0.06s);
-  }
-  :global(body.menu-open) .menu-nav a { transform: none; opacity: 1; }
-  .menu-n { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.2em; color: var(--bronze); }
-  .menu-foot { display: flex; flex-direction: column; gap: 0.5rem; color: var(--muted-light); font-size: 0.95rem; }
-
+<style is:global>
+  .site-header { position: fixed; z-index: 50; top: 0; left: 0; right: 0; height: 82px; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; color: var(--ink); background: rgba(244, 239, 231, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid transparent; transition: height 0.6s var(--ease), background 0.6s var(--ease), color 0.6s var(--ease), border-color 0.6s, transform 0.7s var(--ease); }
+  .site-header.overlay:not(.scrolled) { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--paper); }
+  .site-header.scrolled { height: 68px; border-color: rgba(21, 19, 15, 0.08); }
+  .site-header.hide { transform: translateY(-100%); }
+  .site-header nav { display: flex; align-items: center; gap: 36px; }
+  .site-header nav > a:not(.button) { position: relative; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .site-header nav > a:not(.button)::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 0.6s var(--ease); }
+  .site-header nav > a:not(.button):hover::after, .site-header nav > a.current::after { transform: scaleX(1); transform-origin: left; }
+  .site-header .button { min-height: 42px; border-color: currentColor; }
+  .site-header.overlay:not(.scrolled) .button:hover { background: var(--paper); color: var(--ink); }
+  .menu-toggle { display: none; background: none; border: 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; padding: 10px 0; }
+  .mobile-menu { position: fixed; inset: 0; z-index: 60; background: var(--ink); color: var(--paper); padding: 22px 20px 40px; display: flex; flex-direction: column; clip-path: inset(0 0 100% 0); transition: clip-path 0.9s var(--ease-in-out); visibility: hidden; }
+  .mobile-menu.open { clip-path: inset(0); visibility: visible; }
+  .mm-top { display: flex; justify-content: space-between; align-items: center; }
+  .mm-top button { background: none; border: 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .mobile-menu nav { margin-top: auto; display: flex; flex-direction: column; }
+  .mobile-menu nav a { font-size: 46px; font-weight: 300; letter-spacing: -0.03em; line-height: 1.25; display: flex; align-items: flex-start; gap: 14px; transform: translateY(30px); opacity: 0; transition: 0.8s var(--ease); transition-delay: calc(0.3s + var(--i) * 0.06s); }
+  .mobile-menu.open nav a { transform: none; opacity: 1; }
+  .mobile-menu sup { font-size: 11px; color: var(--light-bronze); margin-top: 14px; letter-spacing: 0.1em; }
+  .mm-phone { margin-top: 40px; color: var(--light-bronze); font-size: 15px; }
   @media (max-width: 960px) {
-    .nav, .hdr-cta { display: none; }
-    .burger { display: block; }
+    .site-header { height: 68px; padding: 0 20px; }
+    .site-header nav { display: none; }
+    .menu-toggle { display: block; }
   }
 </style>

@@ -2,7 +2,6 @@
 title: "Termeni și condiții"
 ---
 
-# Termeni și Condiții pentru Pal Art – Mobilier la Comandă
 
 Data ultimei actualizări: 11.01.2024
 

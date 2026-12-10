@@ -2,7 +2,6 @@
 title: "Politica de confidențialitate"
 ---
 
-# Politica de Confidențialitate pentru Pal Art – Mobilier la Comandă
 
 Data ultimei actualizări: 11.01.2024
 

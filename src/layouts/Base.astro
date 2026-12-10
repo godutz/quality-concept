@@ -24,6 +24,8 @@ interface Props {
 const { title, rawTitle = false, description = site.description, image = defaultOg, overlayHeader = false, crumbs = [], schema = [], ogType = 'website' } = Astro.props;
 const fullTitle = !title ? 'Mobilă la comandă Cluj, rezidențial și comercial · Pal Art' : rawTitle ? title : `${title} · Pal Art`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Indexing stays off until launch: set PUBLIC_INDEXABLE=true in the hosting env to open the site to search engines.
+const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true';
 const og = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 const ogUrl = new URL(og.src, Astro.site);
 const logoUrl = new URL((await getImage({ src: logoMark, width: 600, format: 'png' })).src, Astro.site);
@@ -68,7 +70,7 @@ const graph = [business, breadcrumb, ...schema].filter(Boolean);
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content={indexable ? 'index, follow, max-image-preview:large' : 'noindex, nofollow'} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#15130f" />
     <meta name="geo.region" content="RO-CJ" />

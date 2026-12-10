@@ -38,6 +38,11 @@ const redirectsFile = {
     'astro:build:done': ({ dir }) => {
       const lines = Object.entries(redirects).flatMap(([from, to]) => [`${from} ${to} 301`, `${from}/ ${to} 301`]);
       writeFileSync(new URL('_redirects', dir), lines.join('\n') + '\n');
+      // Pre-launch: block crawlers unless PUBLIC_INDEXABLE=true (see README)
+      if (process.env.PUBLIC_INDEXABLE !== 'true') {
+        writeFileSync(new URL('robots.txt', dir), 'User-agent: *\nDisallow: /\n');
+        writeFileSync(new URL('_headers', dir), '/*\n  X-Robots-Tag: noindex, nofollow\n');
+      }
     },
   },
 };

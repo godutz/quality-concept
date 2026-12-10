@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { services } from '../../data/services';
+import { projects, coverFor, imagesFor } from '../../data/projects';
+const cover = (slug: string, i?: number) => (i ? imagesFor(slug)[i - 1] : coverFor(projects.find((p) => p.slug === slug)!));
+---
+<Base title="Servicii mobilier la comandă în Cluj" description="Bucătării, living, dressinguri, birouri, HoReCa și clinici, toate produse în atelierul nostru din Cluj. Vezi serviciile și proiectele realizate." crumbs={[{ name: 'Servicii', href: '/servicii/' }]}>
+  <PageHead eyebrow="Servicii" title="Tot ce construim,<br /><em>în atelierul propriu.</em>" intro="Proiectăm, producem și montăm mobilier la comandă pentru case, apartamente, birouri, cafenele și restaurante din Cluj și împrejurimi." />
+  <section class="section svc-list">
+    {services.map((s, i) => (
+      <a href={`/${s.slug}/`} class="svc-row">
+        <div class="image-wrap reveal"><Image src={cover(s.hero, s.heroIndex)} alt={`${s.label} la comandă – Pal Art Cluj`} widths={[600, 1000, 1400]} sizes="(max-width: 800px) 100vw, 45vw" /></div>
+        <div class="svc-copy fade">
+          <i>{String(i + 1).padStart(2, '0')}</i>
+          <h2>{s.label}</h2>
+          <p>{s.intro}</p>
+          <span class="more">Detalii și proiecte <b>→</b></span>
+        </div>
+      </a>
+    ))}
+  </section>
+</Base>
+<style>
+  .svc-list { padding-top: 40px; display: grid; gap: 110px; }
+  .svc-row { display: grid; grid-template-columns: 6fr 5fr; gap: 80px; align-items: center; }
+  .svc-row:nth-child(even) .image-wrap { order: 2; }
+  .svc-copy i { color: var(--bronze); font-size: 15px; }
+  .svc-copy h2 { font-size: clamp(38px, 4vw, 58px); letter-spacing: -0.03em; line-height: 1.05; margin: 18px 0 22px; }
+  .svc-copy p { color: var(--taupe); font-size: 17px; line-height: 1.7; max-width: 480px; }
+  .more { display: inline-flex; gap: 14px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--ink); padding-bottom: 6px; margin-top: 10px; }
+  .more b { font-weight: 400; transition: transform 0.5s var(--ease); }
+  .svc-row:hover .more b { transform: translateX(6px); }
+  .svc-row:hover .image-wrap img { transform: scale(1.04); }
+  @media (max-width: 800px) { .svc-list { gap: 70px; } .svc-row { grid-template-columns: 1fr; gap: 26px; } .svc-row:nth-child(even) .image-wrap { order: 0; } }
+</style>

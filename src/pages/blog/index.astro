@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date);
+const fmt = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title="Jurnal – sfaturi despre mobilier la comandă" description="Articole despre mobilă de bucătărie, materiale și amenajări interioare, scrise din experiența atelierului Pal Art din Cluj." crumbs={[{ name: 'Jurnal', href: '/blog/' }]}>
+  <PageHead eyebrow="Jurnal" title="Note din <em>atelier.</em>" />
+  <section class="section article-grid">
+    {posts.map((p, i) => (
+      <a href={`/blog/${p.id}/`} class="post">
+        <div class="image-wrap reveal" style={`--d:${i * 120}`}>
+          <Image src={p.data.cover} alt={`${p.data.title} – Pal Art`} widths={[600, 1000, 1400]} sizes="(max-width: 800px) 100vw, 50vw" />
+        </div>
+        <div class="fade" style={`--d:${i * 120 + 150}`}>
+          <time datetime={p.data.date.toISOString()}>{fmt.format(p.data.date)}</time>
+          <h2>{p.data.title}</h2>
+          <p>{p.data.excerpt}</p>
+          <b>Citește articolul →</b>
+        </div>
+      </a>
+    ))}
+  </section>
+</Base>
+<style>
+  .article-grid { padding-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 70px 30px; }
+  .post .image-wrap { aspect-ratio: 3 / 2; }
+  .post:hover .image-wrap :global(img) { transform: scale(1.04); }
+  time { display: block; margin-top: 26px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bronze); }
+  .post h2 { font-size: clamp(28px, 2.6vw, 38px); line-height: 1.12; letter-spacing: -0.02em; margin: 16px 0 16px; }
+  .post p { color: var(--taupe); }
+  .post b { font-weight: 500; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: 5px; }
+  @media (max-width: 800px) { .article-grid { grid-template-columns: 1fr; } }
+</style>

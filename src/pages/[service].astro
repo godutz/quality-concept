@@ -1,0 +1,110 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Faq from '../components/Faq.astro';
+import { services, type Service } from '../data/services';
+import { projects, coverFor, imagesFor } from '../data/projects';
+import { steps, site } from '../data/site';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { service: s.slug }, props: { service: s } }));
+}
+interface Props { service: Service }
+const { service: s } = Astro.props;
+const list = s.projects.map((slug) => projects.find((p) => p.slug === slug)!);
+const heroProject = projects.find((p) => p.slug === s.hero)!;
+const hero = s.heroIndex ? imagesFor(s.hero)[s.heroIndex - 1] : coverFor(heroProject);
+const others = services.filter((o) => o.slug !== s.slug);
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: s.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.seoTitle,
+  description: s.description,
+  serviceType: s.label,
+  provider: { '@id': `${site.url}/#business` },
+  areaServed: { '@type': 'City', name: 'Cluj-Napoca' },
+};
+---
+<Base title={s.seoTitle} description={s.description} image={hero} crumbs={[{ name: 'Servicii', href: '/servicii/' }, { name: s.label, href: `/${s.slug}/` }]} schema={[serviceSchema, faqSchema]}>
+  <section class="page-hero section">
+    <nav class="crumbs fade" aria-label="Breadcrumb"><a href="/servicii/">Servicii</a> / <span>{s.label}</span></nav>
+    <p class="eyebrow fade">{s.eyebrow}</p>
+    <h1 class="h-page" data-split set:html={s.h1} />
+    <p class="fade" style="--d:300">{s.intro}</p>
+  </section>
+
+  <div class="svc-cover parallax-host">
+    <Image src={hero} alt={`${s.label} la comandă realizată de Pal Art în Cluj`} widths={[800, 1400, 2000, 2600]} sizes="100vw" loading="eager" fetchpriority="high" data-parallax="0.1" />
+  </div>
+
+  <section class="svc-body section">
+    <div class="svc-text">
+      {s.body.map((p, i) => <p class="fade" style={`--d:${i * 120}`}>{p}</p>)}
+      <a href="/contact/" class="button fade" data-magnetic>Cere o ofertă <b>→</b></a>
+    </div>
+    <aside class="svc-includes">
+      <p class="eyebrow fade">Ce includem</p>
+      {s.includes.map((x, i) => <div class="service-line fade" style={`--d:${i * 60}`}><i>{String(i + 1).padStart(2, '0')}</i><span>{x}</span></div>)}
+      <p class="svc-mat fade">{s.materialsNote}</p>
+    </aside>
+  </section>
+
+  <section class="section svc-projects">
+    <div class="section-head">
+      <div><p class="eyebrow fade">Proiecte realizate</p><h2 class="h-section" data-split>Lucrări <em>din portofoliu.</em></h2></div>
+      <a href="/proiecte/" class="button fade">Toate proiectele <b>→</b></a>
+    </div>
+    <div class="project-grid">
+      {list.map((p, i) => <ProjectCard project={p} index={projects.indexOf(p) + 1} delay={(i % 3) * 120} />)}
+    </div>
+  </section>
+
+  <section class="section dark svc-process">
+    <div class="section-head">
+      <div><p class="eyebrow fade">Cum lucrăm</p><h2 class="h-section" data-split>Șase etape,<br /><em>zero surprize.</em></h2></div>
+      <a href="/proces/" class="button light fade">Procesul în detaliu <b>→</b></a>
+    </div>
+    <ol class="steps-row">
+      {steps.map((st, i) => <li class="fade" style={`--d:${i * 70}`}><i>{st.n}</i><span>{st.title}</span></li>)}
+    </ol>
+  </section>
+
+  <Faq items={s.faq} />
+
+  <section class="section other-svc">
+    <p class="eyebrow fade">Alte servicii</p>
+    <div class="other-list">
+      {others.map((o) => <a href={`/${o.slug}/`} class="fade"><span>{o.label}</span><b>→</b></a>)}
+    </div>
+  </section>
+</Base>
+<style>
+  .crumbs { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--taupe); margin-bottom: 26px; }
+  .crumbs a:hover { color: var(--ink); }
+  .svc-cover { height: 78vh; min-height: 420px; margin: 0 var(--pad); }
+  .svc-cover img { width: 100%; object-fit: cover; }
+  .svc-body { display: grid; grid-template-columns: 7fr 5fr; gap: 100px; align-items: start; }
+  .svc-text p { font-size: 20px; line-height: 1.65; margin-bottom: 28px; }
+  .svc-text p:first-child { font-size: clamp(24px, 2.2vw, 30px); line-height: 1.4; letter-spacing: -0.01em; }
+  .svc-text .button { margin-top: 20px; }
+  .svc-mat { margin-top: 30px; color: var(--taupe); font-size: 13px; line-height: 1.8; }
+  .svc-process .steps-row { list-style: none; padding: 0; margin: 80px 0 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
+  .steps-row li { border-top: 1px solid var(--rule-dark); padding-top: 22px; display: flex; flex-direction: column; gap: 14px; font-size: 17px; }
+  .steps-row i { color: var(--light-bronze); font-size: 15px; }
+  .other-list { margin-top: 40px; display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 60px; }
+  .other-list a { display: flex; justify-content: space-between; padding: 26px 0; border-top: 1px solid var(--rule); font-size: clamp(24px, 2.4vw, 34px); font-weight: 300; letter-spacing: -0.02em; transition: color 0.4s, padding 0.6s var(--ease); }
+  .other-list a:hover { color: var(--bronze); padding-left: 12px; }
+  @media (max-width: 800px) {
+    .svc-cover { margin: 0 20px; height: 60vh; }
+    .svc-body { grid-template-columns: 1fr; gap: 50px; }
+    .svc-text p { font-size: 17px; }
+    .svc-process .steps-row { grid-template-columns: 1fr 1fr; margin-top: 50px; }
+    .other-list { grid-template-columns: 1fr; }
+  }
+</style>

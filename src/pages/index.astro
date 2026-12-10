@@ -1,0 +1,403 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Faq from '../components/Faq.astro';
+import { projects, featuredSlugs, coverFor, imagesFor } from '../data/projects';
+import { site, steps, testimonials, materials } from '../data/site';
+import { services } from '../data/services';
+import hero2 from '../assets/site/hero-2.jpg';
+import team from '../assets/site/about.jpg';
+import w1 from '../assets/site/atelier-1.jpg';
+import w2 from '../assets/site/atelier-2.jpg';
+import w3 from '../assets/site/atelier-3.jpg';
+
+const bySlug = (s: string) => projects.find((p) => p.slug === s)!;
+const featured = featuredSlugs.map(bySlug);
+const slides = ['darwin', 'kohe', 'casa-particulara-2', 'stables', 'sentosa'].map((s) => {
+  const p = bySlug(s);
+  return { img: s === 'stables' ? hero2 : coverFor(p), label: p.name, href: `/proiecte/${p.slug}/`, alt: `${p.name} – ${p.type.toLowerCase()}, mobilier la comandă Pal Art Cluj` };
+});
+const clients = projects.filter((p) => p.category === 'comercial').map((p) => p.name);
+const comImg = imagesFor('darwin')[1];
+const rezImg = imagesFor('casa-particulara-2')[1];
+const years = new Date().getFullYear() - site.founded;
+const nCom = projects.filter((p) => p.category === 'comercial').length;
+const nRez = projects.length - nCom;
+const partners = Object.entries(import.meta.glob<{ default: ImageMetadata }>('../assets/brand/partener-*.png', { eager: true }))
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([, m]) => m.default);
+const partnerNames = ['DACCA', 'Losán', 'Schachermayer', 'SDK', 'Salice', 'WTP – We Trade Premium'];
+const homeFaq = [
+  { q: 'Ce este Pal Art?', a: `Pal Art este un atelier de mobilă la comandă din Cluj-Napoca, înființat în ${site.founded}. Echipa de ${site.team} specialiști proiectează, produce în atelierul propriu și montează mobilier pentru case, apartamente, birouri, cafenele, restaurante și clinici.` },
+  { q: 'Ce fel de mobilier faceți la comandă?', a: 'Bucătării, dressinguri și dulapuri, mobilier de living și dormitor, biblioteci, placări de perete, recepții, mobilier de birou, phonebooth-uri, baruri și tejghele pentru HoReCa. Fiecare piesă este executată pe măsura spațiului.' },
+  { q: 'Faceți și proiectarea sau doar execuția?', a: 'Ambele. Putem face designul interior, randările 3D și detalierea tehnică, sau putem executa după proiectul arhitectului dumneavoastră.' },
+  { q: 'Cum arată procesul de lucru?', a: 'Șase etape: consultare inițială, propunere și aprobare, proiectare detaliată și 3D, ofertare și contractare, execuție în atelier, livrare și montaj. Producția începe după un avans de 40% din valoarea comenzii.' },
+  { q: 'Unde lucrați?', a: 'Atelierul și echipa de montaj sunt în Cluj-Napoca. Lucrăm în Cluj-Napoca și în împrejurimi; pentru proiecte din alte orașe discutăm de la caz la caz.' },
+];
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: homeFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const webSite = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Pal Art', url: `${site.url}/`, inLanguage: 'ro-RO', publisher: { '@id': `${site.url}/#business` } };
+---
+<Base overlayHeader schema={[webSite, faqSchema]} image={coverFor(bySlug('darwin'))}>
+  <section class="hero" data-hero>
+    <div class="hero-media" data-slides>
+      {slides.map((s, i) => (
+        <div class:list={['slide', { active: i === 0 }]} data-label={s.label} data-href={s.href}>
+          <Image src={s.img} alt={s.alt} widths={[800, 1400, 2000, 2400]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+        </div>
+      ))}
+      <div class="hero-shade"></div>
+    </div>
+    <div class="hero-content">
+      <p class="eyebrow fade">Mobilă la comandă · Cluj-Napoca · Est. {site.founded}</p>
+      <h1 data-split>Mobilier la comandă<br />în Cluj, la cele mai<br /><em>înalte standarde.</em></h1>
+      <p class="hero-sub fade" style="--d:500">Proiectăm, producem în atelierul propriu din Cluj și montăm mobilier pentru companii, HoReCa și locuințe private. Fiecare piesă, la milimetru.</p>
+    </div>
+    <div class="hero-bottom fade" style="--d:700">
+      <a href={slides[0].href} data-now>{slides[0].label} ↗</a>
+      <span><span data-idx>01</span> / {String(slides.length).padStart(2, '0')}</span>
+      <div class="progress"><span data-bar></span></div>
+    </div>
+    <div class="scroll-mark" aria-hidden="true">SCROLL <span></span></div>
+  </section>
+
+  <section class="intro section" id="intro">
+    <p class="eyebrow fade">Pal Art · din {site.founded}</p>
+    <p class="statement" data-split>Suntem un atelier de mobilă la comandă din Cluj-Napoca, din {site.founded}, cu o echipă de {site.team} specialiști. Lucrăm pentru branduri internaționale și pentru familii care vor un acasă <em>gândit până la ultimul detaliu.</em></p>
+    <div class="stats">
+      {[['', 'ani de experiență', years, '+'], [String(site.team), 'specialiști în echipă', site.team, ''], [String(projects.length), 'proiecte în portofoliu', projects.length, ''], ['100%', 'execuție în atelier propriu', 100, '%']].map(([, t, n, suf], i) => (
+        <div class="fade" style={`--d:${i * 100}`}><strong><span data-count={n}>{n}</span>{suf}</strong><span>{t}</span></div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section selected">
+    <div class="section-head">
+      <div><p class="eyebrow fade">Portofoliu</p><h2 class="h-section" data-split>Lucrări <em>selectate.</em></h2></div>
+      <a href="/proiecte/" class="button fade" data-magnetic>Toate proiectele <b>→</b></a>
+    </div>
+    <div class="project-grid">
+      {featured.map((p, i) => <ProjectCard project={p} index={i + 1} delay={(i % 3) * 120} />)}
+    </div>
+  </section>
+
+  <section class="clients dark">
+    <p class="eyebrow">Au avut încredere în noi</p>
+    <div class="marquee" style="--speed:45s">
+      <div class="marquee-track">{[...clients, ...clients].map((n) => <span>{n} <i>✦</i></span>)}</div>
+    </div>
+  </section>
+
+  <section class="section worlds">
+    <p class="eyebrow fade">Două lumi, același standard</p>
+    <h2 class="h-section" data-split>Pentru spațiile în care lucrezi<br />și în care <em>trăiești.</em></h2>
+    <div class="world-grid">
+      <a href="/proiecte/comerciale/" class="world-card">
+        <div class="image-wrap reveal parallax-host"><Image src={comImg} alt="Darwin – mobilier de birou la comandă Pal Art Cluj" widths={[600, 1000, 1400]} sizes="(max-width: 800px) 100vw, 45vw" data-parallax="0.1" /></div>
+        <span>01 · Comercial</span>
+        <h3>Spații care lucrează<br />pentru brandul tău.</h3>
+        <p>Birouri, recepții, HoReCa, clinici. Mobilier robust, executat pentru branduri care cer precizie și termene respectate.</p>
+        <b>{nCom} proiecte →</b>
+      </a>
+      <a href="/proiecte/rezidentiale/" class="world-card">
+        <div class="image-wrap reveal parallax-host"><Image src={rezImg} alt="Casa TM – mobilier rezidențial la comandă Pal Art Cluj" widths={[600, 1000, 1400]} sizes="(max-width: 800px) 100vw, 45vw" data-parallax="0.1" /></div>
+        <span>02 · Rezidențial</span>
+        <h3>Acasă, exact cum<br />ți l-ai imaginat.</h3>
+        <p>Bucătării, dressinguri, living și dormitor. Design interior și mobilier care se potrivesc felului în care trăiești.</p>
+        <b>{nRez} proiecte →</b>
+      </a>
+    </div>
+  </section>
+
+  <section class="section svc-home">
+    <div class="section-head">
+      <div><p class="eyebrow fade">Servicii</p><h2 class="h-section" data-split>Ce putem face<br /><em>pentru tine.</em></h2></div>
+      <a href="/servicii/" class="button fade">Toate serviciile <b>→</b></a>
+    </div>
+    <div class="svc-lines">
+      {services.map((s, i) => (
+        <a href={`/${s.slug}/`} class="fade" style={`--d:${i * 70}`}><i>{String(i + 1).padStart(2, '0')}</i><span>{s.label}</span><small>{s.intro}</small><b>→</b></a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section dark atelier">
+    <div class="atelier-photo image-wrap reveal parallax-host"><Image src={team} alt="Echipa Pal Art în atelierul de mobilier din Cluj-Napoca" widths={[700, 1200, 1800]} sizes="(max-width: 800px) 100vw, 58vw" data-parallax="0.12" /></div>
+    <div class="atelier-copy">
+      <p class="eyebrow fade">Atelierul nostru</p>
+      <h2 class="h-section" data-split>Din atelierul nostru,<br /><em>direct în spațiul tău.</em></h2>
+      <p class="fade">Spre deosebire de un studio de design obișnuit, deținem controlul complet asupra procesului: de la primele schițe și randări 3D, până la fabricarea pieselor în propriul atelier din Cluj și montajul final. Fiecare piesă este concepută și executată cu precizie, pentru a dura în timp.</p>
+      <a href="/despre-noi/" class="button light fade" data-magnetic>Despre atelier <b>→</b></a>
+    </div>
+    <div class="materials marquee" style="--speed:60s" aria-label="Materiale">
+      <div class="marquee-track">{[0, 1].map(() => <span>{materials.join(' · ')} ·&nbsp;</span>)}</div>
+    </div>
+  </section>
+
+  <section class="section team">
+    <div class="team-heading">
+      <p class="eyebrow fade">Echipa Pal Art</p>
+      <h2 class="h-section" data-split>Oameni care cunosc<br /><em>materialul.</em></h2>
+      <p class="fade">O echipă de {site.team} specialiști care proiectează, produce și montează fiecare piesă. Experiența din atelier se vede în precizia detaliilor și în felul în care mobilierul rezistă în timp.</p>
+      <a href="/despre-noi/" class="button fade">Cunoaște atelierul <b>→</b></a>
+    </div>
+    <div class="team-gallery">
+      {[[w1, 'Proiectare și pregătire'], [w2, 'Execuție în atelier'], [w3, 'Detalii și finisaje']].map(([img, cap], i) => (
+        <figure>
+          <div class="image-wrap reveal" style={`--d:${i * 140}`}><Image src={img as ImageMetadata} alt={`${cap} – atelierul Pal Art din Cluj`} widths={[500, 800, 1100]} sizes="(max-width: 800px) 50vw, 25vw" /></div>
+          <figcaption class="fade">{cap as string}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="section process-home">
+    <div class="sticky-title">
+      <p class="eyebrow fade">Proces</p>
+      <h2 class="h-section" data-split>Șase etape,<br /><em>zero surprize.</em></h2>
+      <a href="/proces/" class="button fade">Procesul în detaliu <b>→</b></a>
+    </div>
+    <div>
+      {steps.map((s) => <div class="mini-step fade"><i>{s.n}</i><h3>{s.title}</h3><p>{s.text}</p></div>)}
+    </div>
+  </section>
+
+  <section class="section testimonials" data-testi>
+    <p class="eyebrow fade">Ce spun clienții</p>
+    {testimonials.map((t, i) => (
+      <div class:list={['tq', { active: i === 0 }]} data-tq>
+        <blockquote>„{t.quote}”</blockquote>
+        <button class="quote-more" data-more>Citește testimonialul complet <span>+</span></button>
+        <p class="who"><strong>{t.name}</strong><span>{t.role}</span></p>
+      </div>
+    ))}
+    <div class="quote-nav">
+      <button data-prev aria-label="Testimonialul anterior">←</button>
+      <span><span data-tidx>01</span> / {String(testimonials.length).padStart(2, '0')}</span>
+      <button data-next aria-label="Testimonialul următor">→</button>
+    </div>
+  </section>
+
+  <section class="section short">
+    <p class="eyebrow fade">Pe scurt despre Pal Art</p>
+    <p class="short-text fade">Pal Art este un atelier de mobilier la comandă din Cluj-Napoca, înființat în {site.founded}. Echipa de {site.team} oameni proiectează, produce în atelierul propriu și montează mobilier pentru case și apartamente, dar și pentru spații comerciale: birouri, cafenele, restaurante și clinici. Printre clienți se numără Bombardier, National Instruments, Riverbed, Thomsons, KOHE și Smart Dental.</p>
+  </section>
+
+  <Faq items={homeFaq} />
+
+  <section class="section partners">
+    <p class="eyebrow fade">Parteneri &amp; furnizori</p>
+    <p class="fade">Materiale și feronerie alese de la furnizori pe care ne bazăm proiect după proiect.</p>
+  </section>
+  <div class="supplier-marquee marquee" style="--speed:40s">
+    <div class="marquee-track">
+      {[0, 1].map(() => partners.map((p, i) => <span><Image src={p} alt={`Furnizor Pal Art – ${partnerNames[i]}`} /></span>))}
+    </div>
+  </div>
+</Base>
+
+<script>
+  function heroSlides() {
+    const host = document.querySelector<HTMLElement>('[data-slides]');
+    if (!host) return;
+    const slides = Array.from(host.querySelectorAll<HTMLElement>('.slide'));
+    const idx = document.querySelector('[data-idx]')!;
+    const now = document.querySelector<HTMLAnchorElement>('[data-now]')!;
+    const bar = document.querySelector<HTMLElement>('[data-bar]')!;
+    let i = 0;
+    const DUR = 6500;
+    const restartBar = () => { bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; bar.offsetWidth; bar.style.transition = `transform ${DUR}ms linear`; bar.style.transform = 'scaleX(1)'; };
+    const go = (n: number) => {
+      const prev = slides[i];
+      prev.classList.remove('active'); prev.classList.add('leaving');
+      setTimeout(() => prev.classList.remove('leaving'), 1800);
+      i = (n + slides.length) % slides.length;
+      slides[i].classList.add('active');
+      idx.textContent = String(i + 1).padStart(2, '0');
+      now.textContent = `${slides[i].dataset.label} ↗`;
+      now.href = slides[i].dataset.href!;
+      restartBar();
+    };
+    restartBar();
+    const t = setInterval(() => go(i + 1), DUR);
+    document.addEventListener('astro:before-swap', () => clearInterval(t), { once: true });
+  }
+  function counters() {
+    const els = document.querySelectorAll<HTMLElement>('[data-count]');
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target as HTMLElement; io.unobserve(el);
+      const end = +el.dataset.count!; const t0 = performance.now();
+      const step = (t: number) => {
+        const k = Math.min(1, (t - t0) / 1800);
+        el.textContent = String(Math.round(end * (1 - Math.pow(1 - k, 4))));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }), { threshold: 0.6 });
+    els.forEach((el) => io.observe(el));
+  }
+  function testi() {
+    const root = document.querySelector<HTMLElement>('[data-testi]');
+    if (!root) return;
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-tq]'));
+    const idx = root.querySelector('[data-tidx]')!;
+    let i = 0;
+    const go = (n: number) => {
+      items[i].classList.remove('active', 'expanded');
+      i = (n + items.length) % items.length;
+      items[i].classList.add('active');
+      idx.textContent = String(i + 1).padStart(2, '0');
+    };
+    items.forEach((it) => {
+      const btn = it.querySelector<HTMLElement>('[data-more]')!;
+      btn.addEventListener('click', () => {
+        const on = it.classList.toggle('expanded');
+        btn.innerHTML = on ? 'Restrânge <span>−</span>' : 'Citește testimonialul complet <span>+</span>';
+        (window as any).__lenis?.resize();
+      });
+    });
+    root.querySelector('[data-prev]')!.addEventListener('click', () => go(i - 1));
+    root.querySelector('[data-next]')!.addEventListener('click', () => go(i + 1));
+  }
+  document.addEventListener('astro:page-load', () => {
+    if (!document.querySelector('[data-slides]')) return;
+    heroSlides(); counters(); testi();
+  });
+</script>
+
+<style>
+  .hero { position: relative; height: 100svh; min-height: 680px; overflow: hidden; color: var(--paper); display: flex; align-items: center; padding: 0 var(--pad); }
+  .hero-media { position: absolute; inset: 0; }
+  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.8s var(--ease-in-out); }
+  .slide :global(img) { width: 100%; height: 100%; object-fit: cover; transform: scale(1.1); transition: transform 8s linear; }
+  .slide.active { opacity: 1; z-index: 2; }
+  .slide.leaving { z-index: 1; opacity: 1; }
+  .slide.active :global(img) { transform: scale(1); }
+  .hero-shade { position: absolute; inset: 0; z-index: 3; background: linear-gradient(90deg, rgba(21,19,15,.72) 0%, rgba(21,19,15,.35) 50%, rgba(21,19,15,.1) 100%), linear-gradient(180deg, rgba(21,19,15,.4) 0%, transparent 30%, transparent 70%, rgba(21,19,15,.6) 100%); }
+  .hero-content { position: relative; z-index: 4; max-width: 900px; margin-top: 40px; }
+  .hero h1 { font-size: clamp(58px, 6.55vw, 96px); line-height: 0.95; letter-spacing: -0.045em; margin: 34px 0 34px; }
+  .hero h1 :global(em) { color: var(--light-bronze); }
+  .hero-sub { max-width: 520px; font-size: 17px; line-height: 1.65; color: rgba(244,239,231,.85); margin: 0; }
+  .hero-bottom { position: absolute; z-index: 4; left: var(--pad); right: var(--pad); bottom: 40px; display: grid; grid-template-columns: 1fr auto 260px; gap: 40px; align-items: center; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 22px; border-top: 1px solid rgba(244,239,231,.25); }
+  .progress { height: 1px; background: rgba(244,239,231,.25); }
+  .progress span { display: block; height: 100%; background: var(--paper); transform-origin: left; transform: scaleX(0); }
+  .scroll-mark { position: absolute; z-index: 4; right: var(--pad); top: 50%; writing-mode: vertical-rl; font-size: 10px; letter-spacing: 0.3em; display: flex; align-items: center; gap: 14px; }
+  .scroll-mark span { width: 1px; height: 70px; background: rgba(244,239,231,.35); position: relative; overflow: hidden; }
+  .scroll-mark span::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 40%; background: var(--paper); animation: cue 2.4s var(--ease-in-out) infinite; }
+  @keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(260%); } }
+
+  .statement { font-size: clamp(34px, 4vw, 58px); line-height: 1.12; letter-spacing: -0.03em; font-weight: 300; margin: 50px 0 110px; max-width: 1300px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule); }
+  .stats > div { padding: 34px 30px 0 0; border-right: 1px solid var(--rule); margin-right: 30px; display: flex; flex-direction: column; gap: 10px; }
+  .stats > div:last-child { border-right: 0; }
+  .stats strong { font-size: 48px; font-weight: 300; color: var(--bronze); letter-spacing: -0.03em; line-height: 1; }
+  .stats > div > span { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--taupe); }
+  .selected { padding-top: 0; }
+
+  .clients { padding: 90px 0; }
+  .clients .eyebrow { padding: 0 var(--pad); color: var(--light-bronze); margin-bottom: 50px; }
+  .clients .marquee-track span { font-size: clamp(40px, 5vw, 76px); font-weight: 300; letter-spacing: -0.03em; padding-right: 50px; white-space: nowrap; }
+  .clients i { font-style: normal; color: var(--bronze); font-size: 0.4em; vertical-align: middle; margin-left: 40px; }
+
+  .worlds .h-section { max-width: 1100px; }
+  .world-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 90px; }
+  .world-card:nth-child(2) { margin-top: 160px; }
+  .world-card .image-wrap { aspect-ratio: 4 / 5; }
+  .world-card .image-wrap :global(img) { height: 116%; margin-top: -8%; }
+  .world-card span { display: block; margin-top: 28px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--bronze); }
+  .world-card h3 { font-size: clamp(30px, 2.8vw, 40px); line-height: 1.1; letter-spacing: -0.02em; margin: 16px 0 18px; }
+  .world-card p { color: var(--taupe); max-width: 460px; }
+  .world-card b { display: inline-block; margin-top: 12px; font-weight: 500; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: 5px; }
+
+  .svc-home { padding-top: 0; }
+  .svc-lines a { display: grid; grid-template-columns: 60px 1.1fr 1.4fr 40px; gap: 30px; align-items: center; padding: 30px 0; border-top: 1px solid var(--rule); transition: padding 0.6s var(--ease), color 0.4s; }
+  .svc-lines a:last-child { border-bottom: 1px solid var(--rule); }
+  .svc-lines i { font-style: italic; color: var(--bronze); }
+  .svc-lines span { font-size: clamp(26px, 2.6vw, 38px); font-weight: 300; letter-spacing: -0.02em; }
+  .svc-lines small { color: var(--taupe); font-size: 14px; line-height: 1.6; }
+  .svc-lines b { font-weight: 300; font-size: 22px; justify-self: end; transition: transform 0.6s var(--ease); }
+  .svc-lines a:hover { padding-left: 14px; color: var(--bronze); }
+  .svc-lines a:hover b { transform: translateX(8px); }
+
+  .atelier { display: grid; grid-template-columns: 7fr 5fr; gap: 90px; align-items: center; padding-bottom: 60px; }
+  .atelier-photo { aspect-ratio: 4 / 3; }
+  .atelier-photo :global(img) { height: 116%; margin-top: -8%; }
+  .atelier .eyebrow { color: var(--light-bronze); }
+  .atelier .h-section :global(em) { color: var(--light-bronze); }
+  .atelier-copy p:not(.eyebrow) { color: #c9c0b3; margin: 34px 0 40px; line-height: 1.75; }
+  .materials { grid-column: 1 / -1; margin: 70px calc(var(--pad) * -1) 0; padding-top: 50px; border-top: 1px solid var(--rule-dark); }
+  .materials span { font-size: clamp(30px, 3.4vw, 50px); font-style: italic; font-weight: 300; color: var(--light-bronze); white-space: nowrap; }
+
+  .team { display: grid; grid-template-columns: 4fr 8fr; gap: 80px; align-items: end; }
+  .team-heading p:not(.eyebrow) { color: var(--taupe); margin: 30px 0 36px; line-height: 1.75; }
+  .team-gallery { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 18px; align-items: end; }
+  .team-gallery figure { margin: 0; }
+  .team-gallery .image-wrap { aspect-ratio: auto; height: 330px; }
+  .team-gallery figure:first-child .image-wrap { height: 480px; }
+  figcaption { margin-top: 14px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--taupe); }
+
+  .process-home { display: grid; grid-template-columns: 5fr 7fr; gap: 90px; align-items: start; background: var(--stone); }
+  .sticky-title { position: sticky; top: 130px; }
+  .sticky-title .button { margin-top: 40px; }
+  .mini-step { display: grid; grid-template-columns: 60px 1fr; column-gap: 10px; padding: 34px 0; border-top: 1px solid var(--rule); }
+  .mini-step:last-child { border-bottom: 1px solid var(--rule); }
+  .mini-step i { grid-row: span 2; font-style: italic; color: var(--bronze); font-size: 18px; }
+  .mini-step h3 { font-size: 26px; margin: 0 0 10px; letter-spacing: -0.01em; }
+  .mini-step p { color: var(--taupe); margin: 0; line-height: 1.7; }
+
+  .testimonials { position: relative; }
+  .tq { display: none; }
+  .tq.active { display: block; animation: tq-in 0.9s var(--ease) both; }
+  @keyframes tq-in { from { opacity: 0; transform: translateY(20px); } }
+  .tq blockquote { margin: 50px 0 0; font-size: clamp(20px, 2vw, 29px); line-height: 1.42; font-weight: 300; max-width: 1100px; max-height: 8.3em; overflow: hidden; transition: max-height 0.9s var(--ease); -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); }
+  .tq.expanded blockquote { max-height: 32em; -webkit-mask-image: none; mask-image: none; }
+  .quote-more { background: none; border: 0; padding: 0; margin-top: 22px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--bronze); }
+  .quote-more :global(span) { margin-left: 8px; font-size: 16px; }
+  .who { display: flex; flex-direction: column; gap: 4px; margin: 46px 0 0; }
+  .who strong { font-weight: 500; font-size: 17px; }
+  .who span { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--taupe); }
+  .quote-nav { position: absolute; right: var(--pad); bottom: 150px; display: flex; align-items: center; gap: 22px; font-size: 13px; letter-spacing: 0.1em; }
+  .quote-nav button { width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--rule); background: none; font-size: 18px; transition: 0.4s; }
+  .quote-nav button:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  .short { display: grid; grid-template-columns: 4fr 8fr; gap: 60px; padding-bottom: 0; align-items: start; }
+  .short-text { font-size: clamp(22px, 2vw, 28px); line-height: 1.45; letter-spacing: -0.01em; margin: 0; }
+  .partners { padding-bottom: 50px; }
+  .partners p:not(.eyebrow) { color: var(--taupe); margin: 24px 0 0; max-width: 520px; }
+  .supplier-marquee { padding-bottom: 130px; }
+  .supplier-marquee span { width: 260px; height: 120px; display: grid; place-items: center; border-right: 1px solid var(--rule); }
+  .supplier-marquee :global(img) { width: 150px; height: 70px; object-fit: contain; filter: grayscale(1); mix-blend-mode: multiply; opacity: 0.75; transition: 0.4s; }
+  .supplier-marquee span:hover :global(img) { filter: none; opacity: 1; }
+
+  @media (max-width: 800px) {
+    .hero { padding: 0 20px; align-items: flex-end; padding-bottom: 150px; }
+    .hero h1 { font-size: 46px; }
+    .hero-sub { font-size: 15px; }
+    .hero-bottom { left: 20px; right: 20px; grid-template-columns: 1fr auto; gap: 12px 20px; bottom: 28px; }
+    .progress { grid-column: 1 / -1; }
+    .scroll-mark { display: none; }
+    .statement { font-size: 28px; margin: 34px 0 60px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats > div { border-right: 0; margin-right: 0; padding: 26px 0; border-bottom: 1px solid var(--rule); }
+    .stats strong { font-size: 38px; }
+    .clients { padding: 60px 0; }
+    .world-grid { grid-template-columns: 1fr; gap: 70px; margin-top: 50px; }
+    .world-card:nth-child(2) { margin-top: 0; }
+    .svc-lines a { grid-template-columns: 34px 1fr 24px; gap: 12px; }
+    .svc-lines small { display: none; }
+    .atelier { grid-template-columns: 1fr; gap: 50px; }
+    .materials { margin: 30px -20px 0; }
+    .team { grid-template-columns: 1fr; gap: 50px; }
+    .team-gallery { grid-template-columns: 1fr 1fr; }
+    .team-gallery figure:first-child { grid-column: 1 / -1; }
+    .team-gallery .image-wrap, .team-gallery figure:first-child .image-wrap { height: 260px; }
+    .process-home { grid-template-columns: 1fr; gap: 40px; }
+    .sticky-title { position: static; }
+    .quote-nav { position: static; margin-top: 40px; }
+    .short { grid-template-columns: 1fr; gap: 26px; }
+    .supplier-marquee span { width: 180px; height: 90px; }
+    .supplier-marquee :global(img) { width: 110px; }
+  }
+</style>

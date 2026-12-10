@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import ProjectCard from './ProjectCard.astro';
+import { projects, coverFor, type Category } from '../data/projects';
+interface Props { filter?: Category }
+const { filter } = Astro.props;
+const list = filter ? projects.filter((p) => p.category === filter) : projects;
+const titles = {
+  all: { t: 'Lucrări care <em>vorbesc singure.</em>', d: 'O selecție de proiecte comerciale și rezidențiale, proiectate, produse și montate integral de echipa Pal Art.', seo: 'Proiecte de mobilier la comandă din Cluj', meta: '20 de proiecte rezidențiale și comerciale în Cluj: birouri corporate, cafenele, clinici, case și apartamente. Vezi fotografiile.' },
+  comercial: { t: 'Spații de lucru <em>cu caracter.</em>', d: 'Birouri, recepții, cafenele, restaurante și clinici pentru companii precum Bombardier, National Instruments sau Thomsons.', seo: 'Mobilier comercial la comandă: proiecte în Cluj', meta: 'Birouri, cafenele, restaurante și clinici mobilate de Pal Art. 13 proiecte pentru firme precum Bombardier și National Instruments.' },
+  rezidential: { t: 'Case gândite <em>în detaliu.</em>', d: 'Design interior și mobilier la comandă pentru case și apartamente: de la primele schițe și randări 3D, la montajul final.', seo: 'Mobilier rezidențial la comandă: case și apartamente', meta: 'Bucătării, living-uri și dressinguri pentru case și apartamente din Cluj și împrejurimi. Vezi proiectele complete.' },
+};
+const k = filter ?? 'all';
+const count = (c: Category) => projects.filter((p) => p.category === c).length;
+---
+<Base title={titles[k].seo} description={titles[k].meta} crumbs={filter ? [{ name: 'Proiecte', href: '/proiecte/' }, { name: filter === 'comercial' ? 'Comerciale' : 'Rezidențiale', href: filter === 'comercial' ? '/proiecte/comerciale/' : '/proiecte/rezidentiale/' }] : [{ name: 'Proiecte', href: '/proiecte/' }]} image={coverFor(list[0])}>
+  <PageHead eyebrow="Portofoliu" title={titles[k].t} intro={titles[k].d} />
+  <nav class="filters fade" aria-label="Filtrează proiectele">
+    <a href="/proiecte/" class:list={['pill', { active: !filter }]}>Toate <span>{projects.length}</span></a>
+    <a href="/proiecte/comerciale/" class:list={['pill', { active: filter === 'comercial' }]}>Comerciale <span>{count('comercial')}</span></a>
+    <a href="/proiecte/rezidentiale/" class:list={['pill', { active: filter === 'rezidential' }]}>Rezidențiale <span>{count('rezidential')}</span></a>
+  </nav>
+  <section class="section portfolio">
+    <div class="project-grid">
+      {list.map((p, i) => <ProjectCard project={p} index={projects.indexOf(p) + 1} delay={(i % 3) * 120} eager={i < 3} />)}
+    </div>
+  </section>
+</Base>
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 var(--pad); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .portfolio { padding-top: 70px; }
+  @media (max-width: 800px) { .filters { padding: 0 20px; } .portfolio { padding-top: 45px; } }
+</style>

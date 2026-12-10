@@ -1,0 +1,10 @@
+---
+interface Props { eyebrow: string; title: string; intro?: string }
+const { eyebrow, title, intro } = Astro.props;
+---
+<section class="page-hero section">
+  <p class="eyebrow fade">{eyebrow}</p>
+  <h1 class="h-page" data-split set:html={title} />
+  {intro && <p class="fade" style="--d:300">{intro}</p>}
+  <slot />
+</section>

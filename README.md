@@ -18,7 +18,10 @@ npm run preview  # previzualizare build
 - `src/data/site.ts` – date de contact, etape de lucru, testimoniale, servicii, materiale
 - `src/content/blog/*.md` – articolele din Jurnal
 - `src/content/legal/*.md` – politica de confidențialitate și termenii
-- `src/scripts/motion.ts` – animațiile (smooth scroll, reveal, parallax, cursor)
+- `src/data/services.ts` – paginile de servicii (`/mobila-bucatarie-cluj/` etc.): titlu SEO, meta, texte, proiecte, FAQ
+- `src/scripts/motion.ts` – animațiile (smooth scroll, reveal pe imagini și titluri, parallax, header)
+
+Designul urmează machetele din Figma Make „Portofoliu Pal Art” (Montserrat, paletă ink / paper / bronze).
 
 ### Adăugarea unui proiect nou
 
@@ -33,3 +36,11 @@ Fără el, formularul deschide clientul de email cu mesajul precompletat către 
 ## Redirect-uri
 
 Vechile adrese WordPress (`/darwin/`, `/proiecte-comerciale/`, `/work/...` etc.) redirecționează către noile pagini (vezi `astro.config.mjs`).
+Build-ul static le face ca pagini meta-refresh și scrie în plus `dist/_redirects` cu reguli 301 reale (Netlify, Cloudflare Pages).
+Pe alt hosting (Vercel, Apache) regulile trebuie copiate în configurația lui.
+
+## SEO și GEO
+
+- Fiecare pagină are title, meta description, canonical, Open Graph și date structurate (`FurnitureStore` + `HomeAndConstructionBusiness`, `BreadcrumbList`, `Service`, `FAQPage`, `HowTo`, `BlogPosting`, `CreativeWork`).
+- `public/robots.txt` permite explicit crawlerii de căutare și AI; `public/llms.txt` descrie firma și paginile principale.
+- Planul complet de cuvinte cheie și backlog-ul sunt în planul SEO/GEO al proiectului (în afara repo-ului).

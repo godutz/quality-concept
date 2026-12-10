@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Pagina nu a fost găsită">
+  <section class="section nf">
+    <p class="eyebrow">Eroare 404</p>
+    <h1 class="h-page">Această piesă<br /><em>lipsește.</em></h1>
+    <p>Pagina căutată nu există sau a fost mutată.</p>
+    <div class="nf-a"><a href="/" class="button">Înapoi acasă <b>→</b></a><a href="/proiecte/" class="button">Vezi proiectele <b>→</b></a></div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 90svh; padding-top: 200px; }
+  .nf > p:not(.eyebrow) { color: var(--taupe); font-size: 20px; }
+  .nf-a { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 40px; }
+</style>

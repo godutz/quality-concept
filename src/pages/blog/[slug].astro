@@ -1,0 +1,62 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const fmt = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' });
+const coverUrl = new URL((await getImage({ src: post.data.cover, width: 1200, format: 'jpg' })).src, Astro.site).href;
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.excerpt,
+  datePublished: post.data.date.toISOString(),
+  image: coverUrl,
+  inLanguage: 'ro-RO',
+  author: { '@type': 'Organization', name: 'Pal Art', url: `${site.url}/` },
+  publisher: { '@id': `${site.url}/#business` },
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+};
+---
+<Base title={post.data.title} description={post.data.excerpt} image={post.data.cover} ogType="article" crumbs={[{ name: 'Jurnal', href: '/blog/' }, { name: post.data.title, href: `/blog/${post.id}/` }]} schema={[article]}>
+  <article>
+    <section class="section article-title">
+      <a href="/blog/" class="eyebrow fade">Jurnal · <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time></a>
+      <h1 class="h-page" data-split>{post.data.title}</h1>
+      <p class="fade">{post.data.excerpt}</p>
+    </section>
+    <div class="article-cover image-wrap reveal">
+      <Image src={post.data.cover} alt={`${post.data.title} – Pal Art Cluj`} widths={[800, 1400, 2000]} sizes="100vw" loading="eager" />
+    </div>
+    <section class="section article-body">
+      <div class="prose fade"><Content /></div>
+      <aside class="fade">
+        <p class="eyebrow">Proiectul tău</p>
+        <p>Vrei o bucătărie făcută pe măsura casei tale? Vezi cum lucrăm și ce proiecte am realizat.</p>
+        <a href="/mobila-bucatarie-cluj/" class="aside-link">Mobilă de bucătărie la comandă în Cluj →</a>
+        <a href="/contact/" class="button" data-magnetic>Cere ofertă <b>→</b></a>
+      </aside>
+    </section>
+  </article>
+</Base>
+<style>
+  .article-title { padding-top: 200px; padding-bottom: 70px; }
+  .article-title > p { font-size: 20px; color: var(--taupe); max-width: 720px; margin: 0; }
+  .article-cover { margin: 0 var(--pad); aspect-ratio: 21 / 9; }
+  .article-body { display: grid; grid-template-columns: 8fr 4fr; gap: 100px; align-items: start; }
+  .article-body aside { position: sticky; top: 120px; background: var(--stone); padding: 40px; display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+  .article-body aside p:not(.eyebrow) { font-size: 25px; line-height: 1.3; letter-spacing: -0.01em; margin: 0; }
+  .aside-link { font-size: 14px; border-bottom: 1px solid var(--bronze); padding-bottom: 4px; }
+  @media (max-width: 800px) {
+    .article-title { padding-top: 140px; padding-bottom: 45px; }
+    .article-cover { margin: 0 20px; aspect-ratio: 4 / 3; }
+    .article-body { grid-template-columns: 1fr; gap: 50px; }
+    .article-body aside { position: static; padding: 30px; }
+  }
+</style>

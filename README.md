@@ -23,6 +23,8 @@ npm run preview  # previzualizare build
 
 Designul urmează machetele din Figma Make „Portofoliu Pal Art” (Montserrat, paletă ink / paper / bronze).
 
+Fonturile sunt în `public/fonts/`: Montserrat Variable, redus la diacriticele românești și la grosimile 200–700 (≈74 KB în loc de ≈220 KB), ca titlul din prima pagină să apară repede pe mobil. Se regenerează din `@fontsource-variable/montserrat` cu fontTools (`instancer` pe axa wght + `subset` pe Latin-1 și ĂăȘșȚțŞşŢţ).
+
 ### Adăugarea unui proiect nou
 
 1. Creează folderul `src/assets/projects/<slug>/` cu pozele numite `01.jpg`, `02.jpg`, ...

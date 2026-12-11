@@ -45,7 +45,7 @@ const creative = {
         <a href={catHref} class="eyebrow fade">{categoryLabel[project.category]} · {project.type}</a>
         <span class="fade">{String(pos).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
       </div>
-      <h1 data-split>{project.name}</h1>
+      <h1 class="rise" style="--d:120">{project.name}</h1>
     </section>
 
     <button class="project-cover parallax-host" data-open={all.indexOf(cover)} transition:name={`p-${project.slug}`} aria-label="Deschide galeria foto">

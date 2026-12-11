@@ -45,6 +45,8 @@ Pe alt hosting (Vercel, Apache) regulile trebuie copiate în configurația lui.
 
 **Înainte de lansare site-ul nu se indexează:** fără variabila `PUBLIC_INDEXABLE=true`, build-ul pune `noindex` pe toate paginile, `robots.txt` cu `Disallow: /` și antet `X-Robots-Tag: noindex`. La lansare setează `PUBLIC_INDEXABLE=true` în Cloudflare Pages (Settings → Variables) și refă deploy-ul.
 
+**Hosting:** Cloudflare Pages, proiectul `quality-concept`. Ramura de producție este `main`: orice merge în `main` se publică automat pe https://quality-concept.pages.dev/. Celelalte ramuri primesc previzualizări separate. Build: `npm run build`, output `dist`, `NODE_VERSION=22.23.5`.
+
 
 - Fiecare pagină are title, meta description, canonical, Open Graph și date structurate (`FurnitureStore` + `HomeAndConstructionBusiness`, `BreadcrumbList`, `Service`, `FAQPage`, `HowTo`, `BlogPosting`, `CreativeWork`).
 - `public/robots.txt` permite explicit crawlerii de căutare și AI; `public/llms.txt` descrie firma și paginile principale.

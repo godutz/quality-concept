@@ -52,6 +52,6 @@ Pe alt hosting (Vercel, Apache) regulile trebuie copiate în configurația lui.
 - `public/robots.txt` permite explicit crawlerii de căutare și AI; `public/llms.txt` descrie firma și paginile principale.
 - Planul complet de cuvinte cheie și backlog-ul sunt în planul SEO/GEO al proiectului (în afara repo-ului).
 
-**Formularul de contact:** trimite JSON la `https://quality-concept.ro/pal-form-send.php` (pe hostingul Romarg, sursa în `server/pal-form-send.php`), care trimite emailul la office.palart@gmail.com cu Reply-To clientul, prin SMTP la Exim-ul local (localhost:25), pentru că `mail()`/sendmail e blocat pe contul de hosting. Fișierul se urcă manual din cPanel. În `.htaccess` de pe hosting, calea e exclusă din redirectul spre www. Se poate înlocui cu alt endpoint prin `PUBLIC_FORM_ENDPOINT`.
+**Formularul de contact:** trimite prin [Web3Forms](https://web3forms.com) (cheie publică pentru office.palart@gmail.com, în `src/pages/contact.astro` sau `PUBLIC_WEB3FORMS_KEY`). Vechiul script PHP de pe Romarg (`server/pal-form-send.php`) nu mai e folosit. Se poate înlocui cu alt endpoint prin `PUBLIC_FORM_ENDPOINT`.
 
 **WhatsApp:** butonul flotant duce la `site.whatsapp` din `src/data/site.ts` (Alina, +40 744 191 474).

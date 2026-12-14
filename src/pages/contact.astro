@@ -5,7 +5,9 @@ import { site } from '../data/site';
 import { imagesFor } from '../data/projects';
 const side = imagesFor('kohe')[1];
 // Mail is sent by server/pal-form-send.php on the Romarg hosting (see README).
-const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? 'https://quality-concept.ro/pal-form-send.php';
+// Web3Forms: the access key is public by design (it only lets someone send to office.palart@gmail.com).
+const w3fKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '3cbbb6c0-44e3-41cc-9ad4-0307bda891a3';
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? (w3fKey ? 'https://api.web3forms.com/submit' : '');
 const contactSchema = { '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Contact Pal Art', about: { '@id': `${site.url}/#business` } };
 ---
 <Base title="Contact Pal Art: ofertă mobilier la comandă Cluj" rawTitle description={`Cere o ofertă pentru mobilă la comandă în Cluj: ${site.phone}, ${site.email}. Pal Art, atelier de mobilier din Cluj-Napoca.`} crumbs={[{ name: 'Contact', href: '/contact/' }]} schema={[contactSchema]}>
@@ -22,7 +24,7 @@ const contactSchema = { '@context': 'https://schema.org', '@type': 'ContactPage'
       <div class="image-wrap reveal c-img"><Image src={side} alt="KOHE – cafenea, mobilier la comandă Pal Art Cluj" widths={[500, 900]} sizes="(max-width: 800px) 100vw, 45vw" /></div>
     </div>
 
-    <form class="contact-form fade" data-form data-endpoint={endpoint} data-email={site.email} novalidate>
+    <form class="contact-form fade" data-form data-endpoint={endpoint} data-key={w3fKey} data-email={site.email} novalidate>
       <p class="eyebrow">Solicită o ofertă</p>
       <fieldset class="types">
         <legend>Tip proiect</legend>
@@ -56,8 +58,18 @@ const contactSchema = { '@context': 'https://schema.org', '@type': 'ContactPage'
       if (endpoint) {
         status.textContent = 'Se trimite…';
         try {
-          const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
-          if (!r.ok) throw new Error();
+          const key = form.dataset.key;
+          const payload = key ? {
+            access_key: key,
+            subject: `Cerere ofertă de pe site – ${data.tip || 'Proiect'} – ${data.nume}`,
+            from_name: 'Site Pal Art',
+            replyto: data.email,
+            botcheck: '',
+            'Tip proiect': data.tip, Nume: data.nume, Email: data.email, Telefon: data.telefon, Mesaj: data.mesaj,
+          } : data;
+          const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+          const res = await r.json().catch(() => ({}));
+          if (!r.ok || res.success === false || res.ok === false) throw new Error();
           form.reset(); form.classList.add('sent');
           window.gtag?.('event', 'generate_lead', { method: 'form', project_type: data.tip });
           status.textContent = 'Mulțumim! Mesajul a fost trimis, revenim în cel mai scurt timp.';

@@ -2,7 +2,7 @@
 /**
  * Google Analytics 4, loaded only after the visitor accepts (GDPR): nothing is sent and no cookie is set before that.
  * Page views are sent on every client-side navigation (ClientRouter), plus three lead events:
- * generate_lead (contact form, see contact.astro), click_phone (tel: links), click_email (mailto: links).
+ * generate_lead (contact form, see contact.astro), click_phone (tel:), click_email (mailto:), click_whatsapp (wa.me).
  */
 import { site } from '../data/site';
 const id = site.gaId;
@@ -45,8 +45,11 @@ const id = site.gaId;
       const choice = t.closest('[data-consent]');
       if (choice) return choose(choice.getAttribute('data-consent') === 'yes');
       if (t.closest('[data-cookie-settings]')) return banner()?.removeAttribute('hidden');
-      const a = t.closest('a[href^="tel:"], a[href^="mailto:"]');
-      if (a) gtag('event', a.getAttribute('href').startsWith('tel:') ? 'click_phone' : 'click_email', { link_url: a.getAttribute('href') });
+      const a = t.closest('a[href^="tel:"], a[href^="mailto:"], a[href*="wa.me/"], a[href*="whatsapp.com/"]');
+      if (!a) return;
+      const href = a.getAttribute('href');
+      const name = href.startsWith('tel:') ? 'click_phone' : href.startsWith('mailto:') ? 'click_email' : 'click_whatsapp';
+      gtag('event', name, { link_url: href });
     });
   </script>
 )}

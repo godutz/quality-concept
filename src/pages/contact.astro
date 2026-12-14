@@ -4,7 +4,8 @@ import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
 import { imagesFor } from '../data/projects';
 const side = imagesFor('kohe')[1];
-const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+// Mail is sent by server/pal-form-send.php on the Romarg hosting (see README).
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? 'https://quality-concept.ro/pal-form-send.php';
 const contactSchema = { '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Contact Pal Art', about: { '@id': `${site.url}/#business` } };
 ---
 <Base title="Contact Pal Art: ofertă mobilier la comandă Cluj" rawTitle description={`Cere o ofertă pentru mobilă la comandă în Cluj: ${site.phone}, ${site.email}. Pal Art, atelier de mobilier din Cluj-Napoca.`} crumbs={[{ name: 'Contact', href: '/contact/' }]} schema={[contactSchema]}>

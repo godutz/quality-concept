@@ -7,6 +7,8 @@ const blog = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      /** <title> tag, used as-is (brand included); falls back to `title · Pal Art` */
+      seoTitle: z.string().optional(),
       date: z.coerce.date(),
       excerpt: z.string(),
       cover: image(),

@@ -24,7 +24,7 @@ const article = {
   mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
 };
 ---
-<Base title={post.data.title} description={post.data.excerpt} image={post.data.cover} ogType="article" crumbs={[{ name: 'Jurnal', href: '/blog/' }, { name: post.data.title, href: `/blog/${post.id}/` }]} schema={[article]}>
+<Base title={post.data.seoTitle ?? post.data.title} rawTitle={!!post.data.seoTitle} description={post.data.excerpt} image={post.data.cover} ogType="article" crumbs={[{ name: 'Jurnal', href: '/blog/' }, { name: post.data.title, href: `/blog/${post.id}/` }]} schema={[article]}>
   <article>
     <section class="section article-title">
       <a href="/blog/" class="eyebrow fade">Jurnal · <time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time></a>

@@ -1,7 +1,7 @@
 export const site = {
   name: 'Pal Art',
   tagline: 'The concept of quality',
-  url: 'https://quality-concept.ro',
+  url: 'https://www.quality-concept.ro',
   phone: '0742 910 954',
   phoneHref: 'tel:+40742910954',
   email: 'office.palart@gmail.com',

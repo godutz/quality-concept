@@ -49,7 +49,7 @@ const redirectsFile = {
 
 export default defineConfig({
   build: { inlineStylesheets: 'always' },
-  site: 'https://quality-concept.ro',
+  site: 'https://www.quality-concept.ro',
   trailingSlash: 'always',
   integrations: [sitemap(), redirectsFile],
   image: {

@@ -5,6 +5,8 @@ export const site = {
   phone: '0742 910 954',
   phoneHref: 'tel:+40742910954',
   email: 'office.palart@gmail.com',
+  whatsapp: 'https://wa.me/40744191474', // Alina
+
   city: 'Cluj-Napoca',
   founded: 2005,
   years: '17+',

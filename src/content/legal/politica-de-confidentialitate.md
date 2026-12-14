@@ -25,7 +25,9 @@ Nu vindem, nu comercializăm și nu transferăm în mod deliberat informațiile 
 
 ## 5. Cookie-uri și Tehnologii Similare
 
-Site-ul nostru poate utiliza cookie-uri și tehnologii similare pentru a îmbunătăți experiența dvs. de navigare. Puteți ajusta setările browserului pentru a refuza cookie-urile, însă acest lucru poate afecta funcționalitatea site-ului.
+Site-ul folosește **Google Analytics 4** (Google Ireland Limited) pentru statistici de vizitare: câte persoane vizitează site-ul, ce pagini citesc, de unde vin și dacă ne contactează (trimiterea formularului, click pe telefon sau email). Google Analytics pornește și setează cookie-uri (`_ga`, `_ga_*`, valabile până la 2 ani) **numai după ce vă dați acordul** în bannerul afișat la prima vizită. Nu folosim aceste date pentru reclame și nu le combinăm cu alte date despre dvs.
+
+Vă puteți retrage oricând acordul din linkul „Setări cookie” din subsolul site-ului. Alegerea dvs. se păstrează în browser (localStorage, cheia `pa-consent`). Mai multe despre cum prelucrează Google datele: [policies.google.com/privacy](https://policies.google.com/privacy).
 
 ## 6. Actualizări ale Politicii de Confidențialitate
 

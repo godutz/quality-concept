@@ -5,6 +5,8 @@ import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Analytics from '../components/Analytics.astro';
+import CookieBanner from '../components/CookieBanner.astro';
 import { site } from '../data/site';
 import defaultOg from '../assets/site/hero-1.jpg';
 import logoMark from '../assets/brand/logo.png';
@@ -90,6 +92,7 @@ const graph = [business, breadcrumb, ...schema].filter(Boolean);
     <link rel="sitemap" href="/sitemap-index.xml" />
     {graph.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}
     <ClientRouter />
+    <Analytics />
     <script is:inline>
       document.documentElement.classList.add('js');
       if (!sessionStorage.getItem('pa-intro')) document.documentElement.classList.add('intro');
@@ -107,6 +110,7 @@ const graph = [business, breadcrumb, ...schema].filter(Boolean);
       <slot />
     </main>
     <Footer />
+    <CookieBanner />
 
     <script>
       import '../scripts/motion';

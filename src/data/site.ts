@@ -9,6 +9,8 @@ export const site = {
   founded: 2005,
   years: '17+',
   team: 11,
+  /** Google Analytics 4 measurement ID (property www.quality-concept.ro, account Pal Art). Empty = no analytics. */
+  gaId: '',
   description:
     'Atelier de mobilă la comandă din Cluj, din 2005. Proiectăm, producem în atelierul propriu și montăm bucătării, dressinguri, mobilier de birou și HoReCa. Cere ofertă.',
 };

@@ -58,11 +58,13 @@ const contactSchema = { '@context': 'https://schema.org', '@type': 'ContactPage'
           const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
           if (!r.ok) throw new Error();
           form.reset(); form.classList.add('sent');
+          window.gtag?.('event', 'generate_lead', { method: 'form', project_type: data.tip });
           status.textContent = 'Mulțumim! Mesajul a fost trimis, revenim în cel mai scurt timp.';
         } catch { status.textContent = 'Mesajul nu a putut fi trimis. Ne puteți scrie direct pe email.'; }
         return;
       }
       const body = `Tip proiect: ${data.tip}\nNume: ${data.nume}\nEmail: ${data.email}\nTelefon: ${data.telefon}\n\n${data.mesaj}`;
+      window.gtag?.('event', 'generate_lead', { method: 'mailto', project_type: data.tip });
       window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Cerere ofertă – ' + data.tip)}&body=${encodeURIComponent(body)}`;
       status.textContent = 'Am deschis aplicația de email cu mesajul pregătit.';
     });

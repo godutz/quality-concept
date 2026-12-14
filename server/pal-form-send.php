@@ -1,6 +1,6 @@
 <?php
 // Contact form endpoint for www.quality-concept.ro (static site on Cloudflare Pages).
-// Lives on the Romarg hosting at https://quality-concept.ro/pal-form-send.php and sends mail with PHP mail().
+// Lives on the Romarg hosting at https://quality-concept.ro/pal-form-send.php and sends mail through the hosting's local Exim over SMTP (PHP mail()/sendmail is blocked on this account).
 // Deployed by hand via cPanel; source of truth is server/pal-form-send.php in the repo.
 
 $TO = 'office.palart@gmail.com';
@@ -48,6 +48,32 @@ $subject = '=?UTF-8?B?' . base64_encode('Cerere ofertă de pe site – ' . ($tip
 $body = "Mesaj nou trimis din formularul de pe www.quality-concept.ro\n\n"
   . "Tip proiect: $tip\nNume: $nume\nEmail: $email\nTelefon: $tel\n\nMesaj:\n$mesaj\n\n"
   . "—\nRăspunde direct la acest email pentru a-i scrie clientului.";
-$headers = "From: Site Pal Art <$FROM>\r\nReply-To: $nume <$email>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
-$ok = mail($TO, $subject, $body, $headers, '-f' . $FROM);
+$replyName = '=?UTF-8?B?' . base64_encode($nume) . '?=';
+$headers = "From: Site Pal Art <$FROM>\r\nTo: <$TO>\r\nReply-To: $replyName <$email>\r\nSubject: $subject\r\n"
+  . 'Date: ' . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(10)) . "@quality-concept.ro>\r\n"
+  . "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
+
+// Local SMTP (Exim on the same server accepts mail from localhost without auth).
+function smtp_send($from, $to, $data) {
+  $f = @fsockopen('localhost', 25, $en, $es, 10);
+  if (!$f) return false;
+  stream_set_timeout($f, 20);
+  $read = function () use ($f) { $d = ''; while (($l = fgets($f, 1024)) !== false) { $d .= $l; if (isset($l[3]) && $l[3] === ' ') break; } return $d; };
+  $cmd = function ($c, $want) use ($f, $read) { fwrite($f, $c . "\r\n"); return substr($read(), 0, 3) === $want; };
+  $ok = substr($read(), 0, 3) === '220'
+    && $cmd('EHLO quality-concept.ro', '250')
+    && $cmd("MAIL FROM:<$from>", '250')
+    && $cmd("RCPT TO:<$to>", '250')
+    && $cmd('DATA', '354');
+  if ($ok) {
+    $data = preg_replace("/\r?\n/", "\r\n", $data);
+    $data = preg_replace('/^\./m', '..', $data); // dot-stuffing
+    $ok = $cmd($data . "\r\n.", '250');
+  }
+  @$cmd('QUIT', '221');
+  fclose($f);
+  return $ok;
+}
+
+$ok = smtp_send($FROM, $TO, $headers . "\r\n\r\n" . $body);
 out($ok ? 200 : 500, $ok, $ok ? '' : 'mail');

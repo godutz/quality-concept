@@ -1,0 +1,55 @@
+---
+/**
+ * Google Analytics 4, loaded only after the visitor accepts (GDPR): nothing is sent and no cookie is set before that.
+ * Page views are sent on every client-side navigation (ClientRouter), plus three lead events:
+ * generate_lead (contact form, see contact.astro), click_phone (tel:), click_email (mailto:), click_whatsapp (wa.me).
+ */
+import { site } from '../data/site';
+const id = site.gaId;
+---
+{id && (
+  <script is:inline define:vars={{ id }}>
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    const KEY = 'pa-consent';
+    let loaded = false;
+    let firstView = true;
+    const pageView = () => gtag('event', 'page_view', { page_location: location.href, page_title: document.title });
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+      document.head.appendChild(s);
+      gtag('js', new Date());
+      gtag('config', id, { send_page_view: false });
+      pageView();
+    };
+    const banner = () => document.querySelector('[data-cookie-banner]');
+    const choose = (yes) => {
+      localStorage.setItem(KEY, yes ? 'yes' : 'no');
+      banner()?.setAttribute('hidden', '');
+      if (yes) load();
+      else if (loaded) location.reload();
+    };
+    if (localStorage.getItem(KEY) === 'yes') load();
+    document.addEventListener('astro:page-load', () => {
+      if (!localStorage.getItem(KEY)) banner()?.removeAttribute('hidden');
+      if (loaded && !firstView) pageView();
+      firstView = false;
+    });
+    document.addEventListener('click', (e) => {
+      const t = e.target instanceof Element ? e.target : null;
+      if (!t) return;
+      const choice = t.closest('[data-consent]');
+      if (choice) return choose(choice.getAttribute('data-consent') === 'yes');
+      if (t.closest('[data-cookie-settings]')) return banner()?.removeAttribute('hidden');
+      const a = t.closest('a[href^="tel:"], a[href^="mailto:"], a[href*="wa.me/"], a[href*="whatsapp.com/"]');
+      if (!a) return;
+      const href = a.getAttribute('href');
+      const name = href.startsWith('tel:') ? 'click_phone' : href.startsWith('mailto:') ? 'click_email' : 'click_whatsapp';
+      gtag('event', name, { link_url: href });
+    });
+  </script>
+)}

@@ -5,6 +5,8 @@ import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Analytics from '../components/Analytics.astro';
+import CookieBanner from '../components/CookieBanner.astro';
 import { site } from '../data/site';
 import defaultOg from '../assets/site/hero-1.jpg';
 import logoMark from '../assets/brand/logo.png';
@@ -75,6 +77,7 @@ const graph = [business, breadcrumb, ...schema].filter(Boolean);
     <meta name="robots" content={indexable ? 'index, follow, max-image-preview:large' : 'noindex, nofollow'} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#15130f" />
+    <meta name="google-site-verification" content="UKadO8hOajhCaM92iIqak3CoAu0Q_lmYWvggX32oH-4" />
     <meta name="geo.region" content="RO-CJ" />
     <meta name="geo.placename" content="Cluj-Napoca" />
     <meta property="og:type" content={ogType} />
@@ -90,6 +93,7 @@ const graph = [business, breadcrumb, ...schema].filter(Boolean);
     <link rel="sitemap" href="/sitemap-index.xml" />
     {graph.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}
     <ClientRouter />
+    <Analytics />
     <script is:inline>
       document.documentElement.classList.add('js');
       if (!sessionStorage.getItem('pa-intro')) document.documentElement.classList.add('intro');
@@ -107,6 +111,7 @@ const graph = [business, breadcrumb, ...schema].filter(Boolean);
       <slot />
     </main>
     <Footer />
+    <CookieBanner />
     <a class="wa" href={site.whatsapp} target="_blank" rel="noopener" aria-label="Scrie-ne pe WhatsApp" transition:persist="wa">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.3.6 4.5 1.8 6.5L3 29l6.9-1.8c1.9 1 4 1.6 6.1 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3Zm0 23.5c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4a10.4 10.4 0 0 1-1.6-5.6C5.3 10 10.1 5.3 16 5.3S26.7 10 26.7 15.8 21.9 26.5 16 26.5Zm5.9-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.2 1.4 3.4 2.4 3.6 5.8 5c2.1.9 3 1 4 .8.7-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.3-.2-.6-.4Z"/></svg>
     </a>

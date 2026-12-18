@@ -157,7 +157,7 @@ const all: Service[] = [
     slug: 'mobilier-horeca-cluj',
     label: 'Mobilier HoReCa',
     seoTitle: 'Mobilier HoReCa la comandă Cluj: cafenele, restaurante',
-    description: 'Baruri, tejghele, banchete tapițate și mobilier pentru cafenele și restaurante, produse în Cluj pentru KOHE, KOHE Urban și Revine. Cere ofertă pentru local.',
+    description: 'Baruri, tejghele, banchete tapițate și mobilier pentru cafenele și restaurante, produse în Cluj pentru KOHE, KOHE Urban și ReWine. Cere ofertă pentru local.',
     eyebrow: 'Mobilier comercial · HoReCa',
     h1: 'Mobilier HoReCa<br />pentru locuri <em>cu personalitate.</em>',
     intro: 'Baruri, tejghele, banchete și mobilier pentru cafenele, bistrouri și restaurante: piese unicat, gândite să reziste unui flux mare de oameni.',
@@ -167,7 +167,7 @@ const all: Service[] = [
     ],
     includes: ['Baruri și tejghele', 'Banchete și mobilier tapițat', 'Rafturi și display-uri', 'Placări de perete și riflaje', 'Materiale rezistente la trafic intens', 'Execuție după conceptul localului'],
     materialsNote: 'Stejar furniruit · Lemn recuperat · Corten · Quarț · Structuri metalice · Sticlă riglată',
-    projects: ['kohe', 'kohe-urban', 'revine', 'smart-dental'],
+    projects: ['kohe', 'kohe-urban', 'rewine', 'smart-dental'],
     hero: 'kohe',
     faq: [
       { q: 'Puteți face piese unicat pentru local?', a: 'Da, toate piesele sunt executate la comandă. Pentru KOHE, de exemplu, am realizat un bar din lemn recuperat de 100 de ani și o tejghea cu fațadă din corten.' },

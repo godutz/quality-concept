@@ -3,11 +3,13 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { steps } from '../data/site';
-import { imagesFor } from '../data/projects';
-import a1 from '../assets/site/atelier-1.jpg';
-import a2 from '../assets/site/atelier-2.jpg';
-import a4 from '../assets/site/atelier-4.jpg';
-const pics = [a1, imagesFor('kohe')[1], imagesFor('casa-particulara-2')[7], a2, a4, imagesFor('better-qa')[2]];
+import p1 from '../assets/proces/01-consultare-initiala.jpg';
+import p2 from '../assets/proces/02-propunere-si-aprobare.jpg';
+import p3 from '../assets/proces/03-proiectare-detaliata.jpg';
+import p4 from '../assets/proces/04-contractare.jpg';
+import p5 from '../assets/proces/05-executie.jpg';
+import p6 from '../assets/proces/06-livrare-montaj.jpg';
+const pics = [p1, p2, p3, p4, p5, p6];
 const howTo = {
   '@context': 'https://schema.org',
   '@type': 'HowTo',
@@ -20,7 +22,7 @@ const howTo = {
   <section class="section process-rows">
     {steps.map((s, i) => (
       <article>
-        <div class="process-image image-wrap reveal parallax-host"><Image src={pics[i]} alt={`${s.title} – etapa ${i + 1} în procesul Pal Art`} widths={[600, 1000, 1500]} sizes="(max-width: 800px) 100vw, 50vw" data-parallax="0.1" /></div>
+        <div class="process-image image-wrap reveal parallax-host"><Image src={pics[i]} alt={`${s.title} – etapa ${i + 1} în procesul Pal Art`} widths={[600, 1000, 1448]} sizes="(max-width: 800px) 100vw, 50vw" data-parallax="0.1" /></div>
         <div class="process-copy">
           <i class="fade">{s.n}</i>
           <p class="eyebrow fade">Etapa {i + 1}</p>

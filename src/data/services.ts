@@ -46,7 +46,7 @@ const all: Service[] = [
     ],
     includes: ['Bucătării pe colț, cu insulă sau liniare', 'Măsurători și proiect 3D', 'Fronturi MDF vopsit, frezat sau furnir', 'Blaturi din quarț, Corian, compozit', 'Insule, cămări, nișe iluminate', 'Montaj și reglaje finale'],
     materialsNote: 'MDF vopsit · Stejar furniruit · PAL melaminat · Quarț · Corian · Rauvisio · Sticlă vopsită · Feronerie Blum',
-    projects: ['casa-particulara-1', 'casa-particulara-2', 'apartament-2', 'casa-particulara-3', 'sentosa', 'national-instruments'],
+    projects: ['casa-particulara-1', 'apartament-3', 'casa-particulara-2', 'apartament-2', 'casa-particulara-3', 'sentosa', 'national-instruments'],
     hero: 'casa-particulara-1',
     faq: [
       { q: 'Faceți și proiectul bucătăriei sau doar execuția?', a: 'Ambele. Putem lucra după proiectul arhitectului dumneavoastră sau putem face noi proiectul complet, cu vizualizare 3D, înainte de execuție.' },
@@ -70,7 +70,7 @@ const all: Service[] = [
     ],
     includes: ['Comode și pereți TV', 'Biblioteci suspendate sau încastrate', 'Placări de perete cu riflaj', 'Iluminare LED ambientală integrată', 'Mese și colțare de dining la comandă', 'Montaj și reglaje'],
     materialsNote: 'Stejar furniruit · MDF vopsit și frezat · Riflaj · PAL melaminat · Sticlă · LED ambiental',
-    projects: ['casa-particulara-2', 'casa-particulara-1', 'casa-particulara-3', 'apartament', 'casa-particulara-4', 'casa-5-fa'],
+    projects: ['casa-particulara-2', 'casa-particulara-1', 'apartament-3', 'casa-particulara-3', 'apartament', 'casa-particulara-4', 'casa-5-fa'],
     hero: 'casa-particulara-2',
     heroIndex: 10,
     faq: [
@@ -143,11 +143,11 @@ const all: Service[] = [
     ],
     includes: ['Recepții (Kerrock, quarț, piatră, stejar)', 'Mobilier open space și săli de ședință', 'Phonebooth-uri și banchete tapițate', 'Placări de perete, riflaje, separatoare din sticlă', 'Bucătării de birou', 'Execuție după proiect de arhitectură'],
     materialsNote: 'Kerrock · Quarț · HPL · Stejar furniruit · Sticlă riglată · Structuri metalice · Plută · Tonbeton',
-    projects: ['darwin', 'better-qa', 'stables', 'sentosa', 'thomsons', 'riverbed', 'sig', 'national-instruments', 'bombardier'],
+    projects: ['darwin', 'lieve', 'better-qa', 'stables', 'sentosa', 'thomsons', 'riverbed', 'sig', 'national-instruments', 'bombardier'],
     hero: 'darwin',
     faq: [
       { q: 'Lucrați după proiectul arhitectului nostru?', a: 'Da, majoritatea proiectelor comerciale le executăm după proiectul arhitectului sau al designerului de interior. Venim cu detaliere tehnică și propuneri de materiale acolo unde e nevoie.' },
-      { q: 'Pentru ce companii ați lucrat?', a: 'Printre clienții noștri se numără Bombardier, National Instruments, Thomsons, Riverbed, SIG, Sentosa, Stables, Better QA și Darwin. Proiectele sunt prezentate în portofoliu, cu fotografii din spațiile finalizate.' },
+      { q: 'Pentru ce companii ați lucrat?', a: 'Printre clienții noștri se numără Bombardier, National Instruments, Thomsons, Riverbed, SIG, Sentosa, Stables, Better QA, Darwin și LIEVE. Proiectele sunt prezentate în portofoliu, cu fotografii din spațiile finalizate.' },
       { q: 'Puteți monta în afara programului de lucru?', a: 'Planificăm montajul împreună cu clientul și cu ceilalți constructori, în etape, ca să afectăm cât mai puțin activitatea. Detaliile se stabilesc în contract.' },
       commonFaq.avans,
       commonFaq.zona,
@@ -191,7 +191,7 @@ const all: Service[] = [
     ],
     includes: ['Consultanță și concept', 'Randări 3D și detaliere tehnică', 'Alegerea materialelor și finisajelor', 'Mobilier la comandă pentru toată casa', 'Placări de perete și iluminare integrată', 'Montaj și predare'],
     materialsNote: 'Stejar furniruit · MDF vopsit și frezat · Riflaj · Sticlă vopsită · Quarț · Tapițerii · LED ambiental',
-    projects: ['casa-particulara-2', 'apartament', 'casa-particulara-1', 'apartament-2', 'casa-particulara-3', 'casa-particulara-4', 'casa-5-fa'],
+    projects: ['casa-particulara-2', 'apartament', 'casa-particulara-1', 'apartament-2', 'apartament-3', 'casa-particulara-3', 'casa-particulara-4', 'casa-5-fa'],
     hero: 'apartament',
     faq: [
       { q: 'Faceți și designul interior?', a: 'Da. Oferim consultanță în proiectare, concept, randări 3D și detaliere tehnică, iar apoi executăm și montăm mobilierul. Putem lucra și după proiectul unui designer ales de dumneavoastră.' },

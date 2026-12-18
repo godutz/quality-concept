@@ -47,6 +47,12 @@ export const projects: Project[] = [
     cover: 18, legacy: '/darwin/',
   },
   {
+    slug: 'lieve', title: 'Showroom LIEVE', name: 'LIEVE', category: 'comercial', type: 'Birouri & showroom',
+    lede: 'Placări din lemn, banchete curbe în albastru, perdele grele în verde și jardiniere integrate în mobilier, într-un birou-showroom cu design interior Studio Contextual.',
+    services: ['Execuție și montaj', 'Banchete curbe tapițate cu jardiniere integrate', 'Placări de perete și nișe din lemn', 'Bucătărie de birou cu insulă și blat compozit', 'Recepție și mobilier de depozitare la comandă'],
+    cover: 1, legacy: '',
+  },
+  {
     slug: 'kohe', title: 'KOHE', name: 'KOHE', category: 'comercial', type: 'Cafenea & bistro',
     lede: 'Stejar furniruit, corten și un bar din lemn recuperat vechi de 100 de ani. Piese unicat, gândite pentru un loc cu personalitate.',
     services: ['Execuție și montaj', 'Mobilier din stejar furniruit cu încadramente metalice și sticlă riglată', 'Tejghea cu blat din quarț și fațadă din corten (elemente unicat)', 'Bar din lemn recuperat de 100 de ani'],
@@ -159,6 +165,12 @@ export const projects: Project[] = [
     lede: 'Riflaj decorativ și placaj mulabil HPL în ramă de aluminiu: soluții tehnice curate, pentru forme moi.',
     services: ['Proiectare, execuție, montaj', 'Riflaj decorativ', 'Placaj mulabil HPL, ramă de aluminiu'],
     cover: 5, legacy: '/casa-5-fa/',
+  },
+  {
+    slug: 'apartament-3', title: 'Apartament 3', name: 'Apartament 3', category: 'rezidential', type: 'Apartament',
+    lede: 'Fronturi verzi frezate, cărămidă aparentă și lemn cald: o bucătărie cu insulă și banchetă tapițată, deschisă spre living.',
+    services: ['Execuție și montaj', 'Mobilă de bucătărie din MDF frezat și vopsit', 'Insulă cu blat compozit și banchetă tapițată', 'Comodă TV suspendată cu iluminare LED și vitrină', 'Dulap dressing cu uși tip stejar', 'Mobilier hol cu riflaj și mobilier de baie'],
+    cover: 1, legacy: '',
   },
 ];
 

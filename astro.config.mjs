@@ -8,7 +8,7 @@ const projectRedirects = Object.fromEntries(
     ['darwin', 'darwin'], ['kohe', 'kohe'], ['better-qa', 'better-qa'], ['stables', 'stables'],
     ['sentosa', 'sentosa'], ['thomsons', 'thomsons'], ['riverbed', 'riverbed'], ['sig', 'sig'],
     ['national-instruments', 'national-instruments'], ['kohe-urban', 'kohe-urban'],
-    ['smart-dental', 'smart-dental'], ['revine-2', 'revine'], ['bombardier', 'bombardier'],
+    ['smart-dental', 'smart-dental'], ['revine-2', 'rewine'], ['bombardier', 'bombardier'],
     ['casa-particulara-1', 'casa-particulara-1'], ['casa-particulara-2', 'casa-particulara-2'],
     ['casa-particulara-3', 'casa-particulara-3'], ['casa-particulara-4', 'casa-particulara-4'],
     ['casa-5-fa', 'casa-5-fa'], ['apartament', 'apartament'], ['apartament-2', 'apartament-2'],
@@ -17,6 +17,7 @@ const projectRedirects = Object.fromEntries(
 
 const redirects = {
   ...projectRedirects,
+  '/proiecte/revine': '/proiecte/rewine/',
   '/proiecte-comerciale': '/proiecte/comerciale/',
   '/proiecte-rezidential': '/proiecte/rezidentiale/',
   '/mobila-bucatarie': '/blog/mobila-bucatarie/',

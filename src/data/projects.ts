@@ -107,7 +107,7 @@ export const projects: Project[] = [
     cover: 1, legacy: '/smart-dental/',
   },
   {
-    slug: 'revine', title: 'Revine', name: 'Revine', category: 'comercial', type: 'Restaurant',
+    slug: 'rewine', title: 'ReWine', name: 'ReWine', category: 'comercial', type: 'Restaurant',
     lede: 'Un interior cald, cu lemn, lumină joasă și mobilier executat pe măsură pentru ritmul unui restaurant.',
     services: ['Execuție și montaj', 'Zonă de recepție placată cu piatră naturală', 'Mobilier din MDF vopsit, blat Kerrock și chiuvete sudate', 'Feronerie Blum soft close'],
     cover: 4, legacy: '/revine-2/',
